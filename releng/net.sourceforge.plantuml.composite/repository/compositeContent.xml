@@ -10,10 +10,7 @@
 	 -->
 	</properties>
 	<children size='6'>
-		<child location='plantuml.lib/1.2018.9' />
-		<child location='plantuml.lib/1.2018.12' />
-		<child location='plantuml.lib/1.2019.0' />
-		<child location='plantuml.lib/1.2019.11' />
+		<child location='plantuml.lib/1.2027.7' />
 		<child location='plantuml.eclipse/1.1.20' />
 		<child location='plantuml.eclipse/1.1.21' />
 		<child location='plantuml.eclipse/1.1.22' />
