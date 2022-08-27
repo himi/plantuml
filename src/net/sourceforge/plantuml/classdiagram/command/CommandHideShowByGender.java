@@ -2,7 +2,7 @@
  * PlantUML : a free UML diagram generator
  * ========================================================================
  *
- * (C) Copyright 2009-2020, Arnaud Roques
+ * (C) Copyright 2009-2023, Arnaud Roques
  *
  * Project Info:  https://plantuml.com
  * 
@@ -63,21 +63,18 @@ public class CommandHideShowByGender extends SingleLineCommand2<UmlDiagram> {
 	}
 
 	static IRegex getRegexConcat() {
-		return RegexConcat
-				.build(CommandHideShowByGender.class.getName(),
-						RegexLeaf.start(), //
-						new RegexLeaf("COMMAND", "(hide|show)"), //
-						RegexLeaf.spaceOneOrMore(), //
-						new RegexLeaf("GENDER",
-								"(?:(class|object|interface|enum|annotation|abstract|[\\p{L}0-9_.]+|[%g][^%g]+[%g]|\\<\\<.*\\>\\>)[%s]+)*?"), //
-						new RegexOptional( //
-								new RegexConcat( //
-										new RegexLeaf("EMPTY", "(empty)"), //
-										RegexLeaf.spaceOneOrMore()) //
-						), //
-						new RegexLeaf("PORTION",
-								"(members?|attributes?|fields?|methods?|circles?|circled?|stereotypes?)"), //
-						RegexLeaf.end());
+		return RegexConcat.build(CommandHideShowByGender.class.getName(), RegexLeaf.start(), //
+				new RegexLeaf("COMMAND", "(hide|show)"), //
+				RegexLeaf.spaceOneOrMore(), //
+				new RegexLeaf("GENDER",
+						"(?:(class|object|interface|enum|annotation|abstract|[%pLN_.]+|[%g][^%g]+[%g]|\\<\\<.*\\>\\>)[%s]+)*?"), //
+				new RegexOptional( //
+						new RegexConcat( //
+								new RegexLeaf("EMPTY", "(empty)"), //
+								RegexLeaf.spaceOneOrMore()) //
+				), //
+				new RegexLeaf("PORTION", "(members?|attributes?|fields?|methods?|circles?|circled?|stereotypes?)"), //
+				RegexLeaf.end());
 	}
 
 	private final EntityGender emptyByGender(EntityPortion portion) {
@@ -133,6 +130,12 @@ public class CommandHideShowByGender extends SingleLineCommand2<UmlDiagram> {
 			gender = EntityGenderUtils.byEntityType(LeafType.ABSTRACT_CLASS);
 		} else if (arg1.equalsIgnoreCase("annotation")) {
 			gender = EntityGenderUtils.byEntityType(LeafType.ANNOTATION);
+		} else if (arg1.equalsIgnoreCase("protocol")) {
+			gender = EntityGenderUtils.byEntityType(LeafType.PROTOCOL);
+		} else if (arg1.equalsIgnoreCase("struct")) {
+			gender = EntityGenderUtils.byEntityType(LeafType.STRUCT);
+		} else if (arg1.equalsIgnoreCase("exception")) {
+			gender = EntityGenderUtils.byEntityType(LeafType.EXCEPTION);
 		} else if (arg1.startsWith("<<")) {
 			gender = EntityGenderUtils.byStereotype(arg1);
 		} else {
@@ -150,7 +153,7 @@ public class CommandHideShowByGender extends SingleLineCommand2<UmlDiagram> {
 		final EntityPortion portion = getEntityPortion(arg.get("PORTION", 0));
 
 		EntityGender gender = null;
-		final String arg1 = arg.get("GENDER", 0);
+		String arg1 = arg.get("GENDER", 0);
 		if (arg1 == null) {
 			gender = EntityGenderUtils.all();
 		} else if (arg1.equalsIgnoreCase("class")) {
@@ -165,9 +168,16 @@ public class CommandHideShowByGender extends SingleLineCommand2<UmlDiagram> {
 			gender = EntityGenderUtils.byEntityType(LeafType.ABSTRACT_CLASS);
 		} else if (arg1.equalsIgnoreCase("annotation")) {
 			gender = EntityGenderUtils.byEntityType(LeafType.ANNOTATION);
+		} else if (arg1.equalsIgnoreCase("protocol")) {
+			gender = EntityGenderUtils.byEntityType(LeafType.PROTOCOL);
+		} else if (arg1.equalsIgnoreCase("struct")) {
+			gender = EntityGenderUtils.byEntityType(LeafType.STRUCT);
+		} else if (arg1.equalsIgnoreCase("exception")) {
+			gender = EntityGenderUtils.byEntityType(LeafType.EXCEPTION);
 		} else if (arg1.startsWith("<<")) {
 			gender = EntityGenderUtils.byStereotype(arg1);
 		} else {
+			arg1 = StringUtils.eventuallyRemoveStartingAndEndingDoubleQuote(arg1);
 			final Ident ident = diagram.buildLeafIdent(arg1);
 			final Code code = diagram.V1972() ? ident : diagram.buildCode(arg1);
 			final IEntity entity = diagram.getOrCreateLeaf(ident, code, null, null);

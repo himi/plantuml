@@ -2,7 +2,7 @@
  * PlantUML : a free UML diagram generator
  * ========================================================================
  *
- * (C) Copyright 2009-2020, Arnaud Roques
+ * (C) Copyright 2009-2023, Arnaud Roques
  *
  * Project Info:  https://plantuml.com
  * 
@@ -73,7 +73,7 @@ public class CompressionHuffman implements Compression {
 			baos.close();
 			return ByteArray.from(baos.toByteArray());
 		} catch (IOException e) {
-			System.err.println("Not Huffman");
+			// System.err.println("Not Huffman");
 			throw new NoPlantumlCompressionException(e);
 		}
 	}
