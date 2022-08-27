@@ -349,13 +349,6 @@ public class Cluster implements Moveable {
 				return;
 			}
 
-			if (border != null) {
-				final HColor tmp = skinParam.getHtmlColor(border, group.getStereotype(), false);
-				if (tmp != null) {
-					borderColor = tmp;
-				}
-			}
-
 			final UStroke stroke = getStrokeInternal(group, style);
 
 			HColor backColor = getBackColor(umlDiagramType, style);

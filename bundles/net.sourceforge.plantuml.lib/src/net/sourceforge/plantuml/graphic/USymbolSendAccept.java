@@ -35,13 +35,12 @@
  */
 package net.sourceforge.plantuml.graphic;
 
-import java.awt.geom.Dimension2D;
-
 import net.sourceforge.plantuml.Dimension2DDouble;
+import net.sourceforge.plantuml.awt.geom.Dimension2D;
+import net.sourceforge.plantuml.style.SName;
 import net.sourceforge.plantuml.ugraphic.UGraphic;
 import net.sourceforge.plantuml.ugraphic.UGraphicStencil;
 import net.sourceforge.plantuml.ugraphic.UPolygon;
-import net.sourceforge.plantuml.ugraphic.UStroke;
 import net.sourceforge.plantuml.ugraphic.UTranslate;
 
 class USymbolSendAccept extends USymbol {
@@ -49,14 +48,14 @@ class USymbolSendAccept extends USymbol {
     private final boolean isSend;
 	private final double protrusion = 20.0;
 
+	@Override
+	public SName getSName() {
+		return sname;
+	}
+
 	public USymbolSendAccept(SName sname, boolean isSend) {
 		this.sname = sname;
         this.isSend = isSend;
-	}
-
-	@Override
-	public SkinParameter getSkinParameter() {
-		return skinParameter;
 	}
 
 	private Margin getMargin() {
@@ -90,7 +89,7 @@ class USymbolSendAccept extends USymbol {
 
 			public void drawU(UGraphic ug) {
 				final Dimension2D dim = calculateDimension(ug.getStringBounder());
-				ug = UGraphicStencil.create(ug, getRectangleStencil(dim), new UStroke());
+				ug = UGraphicStencil.create(ug, dim);
 				ug = symbolContext.apply(ug);
 				drawSendAccept(ug, dim.getWidth(), dim.getHeight(), symbolContext.isShadowing());
 				final TextBlock tb = TextBlockUtils.mergeTB(stereotype, label, HorizontalAlignment.CENTER);

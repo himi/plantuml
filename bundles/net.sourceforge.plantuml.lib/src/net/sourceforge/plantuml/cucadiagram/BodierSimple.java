@@ -99,4 +99,9 @@ public class BodierSimple implements Bodier {
 				stereotype, leaf, style);
 	}
 
+	@Override
+	public void setEnhanced() {
+		
+	}
+
 }

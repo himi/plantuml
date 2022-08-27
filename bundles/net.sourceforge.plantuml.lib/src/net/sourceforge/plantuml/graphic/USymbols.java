@@ -87,8 +87,8 @@ public abstract class USymbols {
 	public final static USymbol QUEUE = record("QUEUE", new USymbolQueue());
 	public final static USymbol STACK = record("STACK", new USymbolStack());
 	public final static USymbol TOGETHER = record("TOGETHER", new USymbolTogether());
-	public final static USymbol SEND = record("SEND", SName.send, new USymbolSendAccept(SkinParameter.RECTANGLE, true));
-	public final static USymbol ACCEPT = record("ACCEPT", SName.accept, new USymbolSendAccept(SkinParameter.RECTANGLE, false));
+	public final static USymbol SEND = record("SEND", new USymbolSendAccept(SName.send, true));
+	public final static USymbol ACCEPT = record("ACCEPT", new USymbolSendAccept(SName.accept, false));
 
 	public static USymbol fromString(String s, ActorStyle actorStyle, ComponentStyle componentStyle,
 			PackageStyle packageStyle) {
@@ -165,9 +165,9 @@ public abstract class USymbols {
 		else if (symbol.equalsIgnoreCase("card"))
 			usymbol = USymbols.CARD;
         else if (symbol.equalsIgnoreCase("send"))
-			usymbol = USymbol.SEND;
+			usymbol = USymbols.SEND;
         else if (symbol.equalsIgnoreCase("accept"))
-			usymbol = USymbol.ACCEPT;
+			usymbol = USymbols.ACCEPT;
 		else if (symbol.equalsIgnoreCase("interface"))
 			usymbol = USymbols.INTERFACE;
 		else if (symbol.equalsIgnoreCase("()"))

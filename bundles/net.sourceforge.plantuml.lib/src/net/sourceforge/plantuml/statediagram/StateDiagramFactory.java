@@ -60,7 +60,6 @@ import net.sourceforge.plantuml.statediagram.command.CommandCreatePackage2;
 import net.sourceforge.plantuml.statediagram.command.CommandCreatePackageState;
 import net.sourceforge.plantuml.statediagram.command.CommandCreateState;
 import net.sourceforge.plantuml.statediagram.command.CommandEndState;
-import net.sourceforge.plantuml.statediagram.command.CommandLinkElement;
 import net.sourceforge.plantuml.statediagram.command.CommandLinkState;
 import net.sourceforge.plantuml.statediagram.command.CommandLinkStateReverse;
 
@@ -85,7 +84,6 @@ public class StateDiagramFactory extends PSystemCommandFactory {
 		cmds.add(new CommandEndState());
 		cmds.add(new CommandAddField());
 		cmds.add(new CommandConcurrentState());
-		cmds.add(new CommandLinkElement());
 
 		final CommandFactoryNoteOnEntity factoryNoteOnEntityCommand = new CommandFactoryNoteOnEntity("state",
 				new RegexOr("ENTITY", new RegexLeaf("[%pLN_.]+"), //

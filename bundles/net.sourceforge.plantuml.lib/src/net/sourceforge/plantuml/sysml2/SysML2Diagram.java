@@ -35,8 +35,12 @@
  */
 package net.sourceforge.plantuml.sysml2;
 
+import java.util.Objects;
+
 import net.sourceforge.plantuml.ISkinSimple;
 import net.sourceforge.plantuml.UmlDiagramType;
+import net.sourceforge.plantuml.api.ThemeStyle;
+import net.sourceforge.plantuml.core.UmlSource;
 import net.sourceforge.plantuml.cucadiagram.Code;
 import net.sourceforge.plantuml.cucadiagram.Display;
 import net.sourceforge.plantuml.cucadiagram.EntityUtils;
@@ -56,9 +60,8 @@ public class SysML2Diagram extends AbstractClassOrObjectDiagram {
 
 	private static final String CONCURRENT_PREFIX = "CONC";
 
-	public SysML2Diagram(ISkinSimple skinParam) {
-		super(skinParam);
-		// setNamespaceSeparator(null);
+	public SysML2Diagram(ThemeStyle style, UmlSource source, ISkinSimple skinParam) {
+		super(style, source, UmlDiagramType.CLASS, skinParam);
 	}
 
 	public boolean checkConcurrentStateOk(Ident ident, Code code) {
@@ -86,7 +89,7 @@ public class SysML2Diagram extends AbstractClassOrObjectDiagram {
 
 
 	public ILeaf getOrCreateLeafForCompartment(Ident ident, Code code, LeafType type, USymbol symbol) {
-		checkNotNull(ident);
+		Objects.requireNonNull(ident);
 		if (type == null) {
             return getOrCreateLeafDefault(ident, code, LeafType.CLASS, symbol);
 		}
@@ -95,7 +98,7 @@ public class SysML2Diagram extends AbstractClassOrObjectDiagram {
 
 	@Override
 	public IEntity getOrCreateLeaf(Ident ident, Code code, LeafType type, USymbol symbol) {
-		checkNotNull(ident);
+		Objects.requireNonNull(ident);
 		if (checkConcurrentStateOk(ident, code) == false) {
 			throw new IllegalStateException("Concurrent State " + code);
 		}
@@ -233,11 +236,6 @@ public class SysML2Diagram extends AbstractClassOrObjectDiagram {
 			super.endGroup();
 		}
 		super.endGroup();
-	}
-
-	@Override
-	public UmlDiagramType getUmlDiagramType() {
-		return UmlDiagramType.CLASS;
 	}
 
 	private boolean hideEmptyDescription = false;

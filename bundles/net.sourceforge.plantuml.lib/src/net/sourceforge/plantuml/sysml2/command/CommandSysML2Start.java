@@ -38,7 +38,7 @@ import net.sourceforge.plantuml.FontParam;
 import net.sourceforge.plantuml.LineLocation;
 import net.sourceforge.plantuml.Url;
 import net.sourceforge.plantuml.UrlBuilder;
-import net.sourceforge.plantuml.UrlBuilder.ModeUrl;
+import net.sourceforge.plantuml.UrlMode;
 import net.sourceforge.plantuml.command.CommandExecutionResult;
 import net.sourceforge.plantuml.command.SingleLineCommand2;
 import net.sourceforge.plantuml.command.regex.IRegex;
@@ -60,6 +60,7 @@ import net.sourceforge.plantuml.graphic.color.ColorType;
 import net.sourceforge.plantuml.graphic.color.Colors;
 import net.sourceforge.plantuml.sysml2.SysML2Diagram;
 import net.sourceforge.plantuml.ugraphic.color.HColor;
+import net.sourceforge.plantuml.ugraphic.color.NoSuchColorException;
 
 public class CommandSysML2Start extends SingleLineCommand2<SysML2Diagram> {
 	public CommandSysML2Start() {
@@ -96,7 +97,7 @@ public class CommandSysML2Start extends SingleLineCommand2<SysML2Diagram> {
 	}
 
 	@Override
-	protected CommandExecutionResult executeArg(SysML2Diagram diagram, LineLocation location, RegexResult arg) {
+	protected CommandExecutionResult executeArg(SysML2Diagram diagram, LineLocation location, RegexResult arg) throws NoSuchColorException {
 		final IGroup currentPackage = diagram.getCurrentGroup();
 		final String idShort = arg.getLazzy("CODE", 0);
 		final Ident idNewLong = diagram.buildLeafIdentSpecial(idShort);
@@ -119,26 +120,28 @@ public class CommandSysML2Start extends SingleLineCommand2<SysML2Diagram> {
 		final String stereotype = arg.get("STEREOTYPE", 0);
 		if (stereotype != null) {
 			// p.setStereotype(new Stereotype(stereotype));
-			p.setStereotype(new Stereotype(stereotype, diagram.getSkinParam().getCircledCharacterRadius(),
-                                           diagram.getSkinParam().getFont(null, false, FontParam.CIRCLED_CHARACTER),
-                                           diagram.getSkinParam().getIHtmlColorSet()));
+			p.setStereotype(Stereotype.build(stereotype, diagram.getSkinParam().getCircledCharacterRadius(),
+                                             diagram.getSkinParam().getFont(null, false, FontParam.CIRCLED_CHARACTER),
+                                             diagram.getSkinParam().getIHtmlColorSet()));
 		}
 		final String urlString = arg.get("URL", 0);
 		if (urlString != null) {
-			final UrlBuilder urlBuilder = new UrlBuilder(diagram.getSkinParam().getValue("topurl"), ModeUrl.STRICT);
+			final UrlBuilder urlBuilder = new UrlBuilder(diagram.getSkinParam().getValue("topurl"), UrlMode.STRICT);
 			final Url url = urlBuilder.getUrl(urlString);
 			p.addUrl(url);
 		}
 
-		Colors colors = color().getColor(arg, diagram.getSkinParam().getIHtmlColorSet());
+		Colors colors = color().getColor(diagram.getSkinParam().getThemeStyle(), arg,
+                                         diagram.getSkinParam().getIHtmlColorSet());
+		final String s = arg.get("LINECOLOR", 1);
 
-		final HColor lineColor = diagram.getSkinParam().getIHtmlColorSet().getColorIfValid(arg.get("LINECOLOR", 1));
-		if (lineColor != null) {
+		final HColor lineColor = s == null ? null
+				: diagram.getSkinParam().getIHtmlColorSet().getColor(diagram.getSkinParam().getThemeStyle(), s);
+		if (lineColor != null)
 			colors = colors.add(ColorType.LINE, lineColor);
-		}
-		if (arg.get("LINECOLOR", 0) != null) {
+
+		if (arg.get("LINECOLOR", 0) != null)
 			colors = colors.addLegacyStroke(arg.get("LINECOLOR", 0));
-		}
 		p.setColors(colors);
 
 		return CommandExecutionResult.ok();

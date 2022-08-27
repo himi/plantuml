@@ -100,8 +100,6 @@ public class EntityImageClassHeader extends AbstractEntityImage {
 			generic = null;
 		}
 
-		FontConfiguration fontConfigurationName;
-
 		final Style style = StyleSignatureBasic
 				.of(SName.root, SName.element, SName.classDiagram, SName.class_, SName.header) //
 				.withTOBECHANGED(stereotype) //

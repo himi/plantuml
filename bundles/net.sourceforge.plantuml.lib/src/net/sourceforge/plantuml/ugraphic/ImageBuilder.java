@@ -403,9 +403,8 @@ public class ImageBuilder {
 	private UGraphic createUGraphic(FileFormatOption option, final Dimension2D dim, Animation animationArg, double dx,
 			double dy, double scaleFactor, Pragma pragma) {
 		FileFormatOption.IGraphicsFactory factory = option.getGraphicsFactory();
-		if (factory instanceof IUGraphic2Factory) {
-			return ((IUGraphic2Factory) factory).createUGraphic(colorMapper, dpiFactor, dim, mybackcolor, fileFormatOption.getSvgLinkTarget(),
-					fileFormatOption.getHoverColor(), seed, fileFormatOption.getPreserveAspectRatio());
+		if (factory instanceof IUGraphicFactory) {
+			return ((IUGraphicFactory) factory).createUGraphic(colorMapper, scaleFactor, dim);
 		}
 
 		switch (option.getFileFormat()) {

@@ -35,8 +35,7 @@
  */
 package net.sourceforge.plantuml.svek.image;
 
-import java.awt.geom.Dimension2D;
-import java.util.List;
+import java.util.Collections;
 
 import net.sourceforge.plantuml.ColorParam;
 import net.sourceforge.plantuml.CornerParam;
@@ -46,12 +45,14 @@ import net.sourceforge.plantuml.ISkinParam;
 import net.sourceforge.plantuml.LineConfigurable;
 import net.sourceforge.plantuml.SkinParamUtils;
 import net.sourceforge.plantuml.Url;
+import net.sourceforge.plantuml.awt.geom.Dimension2D;
 import net.sourceforge.plantuml.creole.CreoleMode;
+import net.sourceforge.plantuml.cucadiagram.Bodier;
+import net.sourceforge.plantuml.cucadiagram.BodierLikeClassOrObject;
 import net.sourceforge.plantuml.cucadiagram.Display;
 import net.sourceforge.plantuml.cucadiagram.EntityPortion;
 import net.sourceforge.plantuml.cucadiagram.IEntity;
 import net.sourceforge.plantuml.cucadiagram.IGroup;
-import net.sourceforge.plantuml.cucadiagram.Member;
 import net.sourceforge.plantuml.cucadiagram.MethodsOrFieldsArea;
 import net.sourceforge.plantuml.cucadiagram.PortionShower;
 import net.sourceforge.plantuml.cucadiagram.Stereotype;
@@ -60,9 +61,7 @@ import net.sourceforge.plantuml.graphic.HorizontalAlignment;
 import net.sourceforge.plantuml.graphic.StringBounder;
 import net.sourceforge.plantuml.graphic.TextBlock;
 import net.sourceforge.plantuml.graphic.TextBlockEmpty;
-import net.sourceforge.plantuml.graphic.TextBlockWidth;
 import net.sourceforge.plantuml.graphic.color.ColorType;
-import net.sourceforge.plantuml.style.SName;
 import net.sourceforge.plantuml.svek.AbstractEntityImage;
 import net.sourceforge.plantuml.svek.IEntityImage;
 import net.sourceforge.plantuml.svek.PackageStyle;
@@ -70,12 +69,13 @@ import net.sourceforge.plantuml.svek.RoundedContainer;
 import net.sourceforge.plantuml.svek.ShapeType;
 import net.sourceforge.plantuml.ugraphic.Shadowable;
 import net.sourceforge.plantuml.ugraphic.UGraphic;
+import net.sourceforge.plantuml.ugraphic.UGroupType;
 import net.sourceforge.plantuml.ugraphic.ULine;
 import net.sourceforge.plantuml.ugraphic.URectangle;
 import net.sourceforge.plantuml.ugraphic.UStroke;
 import net.sourceforge.plantuml.ugraphic.UTranslate;
 import net.sourceforge.plantuml.ugraphic.color.HColor;
-import net.sourceforge.plantuml.ugraphic.color.HColorNone;
+import net.sourceforge.plantuml.ugraphic.color.HColors;
 
 public class EntityImageRec extends AbstractEntityImage {
 	final private EntityImageClassHeader header;
@@ -104,7 +104,7 @@ public class EntityImageRec extends AbstractEntityImage {
         this.dimTotal = dimTotal;
 		this.lineConfig = entity;
 
-		HColor borderColor0 = lineConfig.getColors(getSkinParam()).getColor(ColorType.LINE);
+		HColor borderColor0 = lineConfig.getColors().getColor(ColorType.LINE);
 		if (borderColor0 == null) {
             borderColor0 = SkinParamUtils.getColor(getSkinParam(), getStereo(), ColorParam.classBorder);
 		}
@@ -117,7 +117,7 @@ public class EntityImageRec extends AbstractEntityImage {
         if (backColor == null) {
             backColor = SkinParamUtils.getColor(skinParam, getStereo(), ColorParam.classBackground);
             if (backColor == null) {
-                backColor = getEntity().getColors(skinParam).getColor(ColorType.BACK);
+                backColor = getEntity().getColors().getColor(ColorType.BACK);
             }
         }
         this.backColor = backColor;
@@ -151,13 +151,15 @@ public class EntityImageRec extends AbstractEntityImage {
 
 		this.url = entity.getUrl99();
 
-		final List<Member> members = entity.getBodier().getFieldsToDisplay();
-        Display list = Display.empty();
-        for (Member att : members) {
-            list = list.addAll(Display.getWithNewlines(att.getDisplay(true)));
+        Bodier bodier = entity.getBodier();
+        Display list;
+        if (bodier instanceof BodierLikeClassOrObject) {
+            list = bodier.getFieldsToDisplay();
+        } else {
+            list = Display.empty();
         }
         final Stereotype stereotype = entity.getStereotype();
-        this.fields = list.create8(new FontConfiguration(getSkinParam(), FontParam.STATE_ATTRIBUTE, stereotype),
+        this.fields = list.create8(FontConfiguration.create(getSkinParam(), FontParam.STATE_ATTRIBUTE, stereotype),
                                    HorizontalAlignment.LEFT, skinParam, CreoleMode.FULL, skinParam.wrapWidth());
 	}
 
@@ -192,7 +194,7 @@ public class EntityImageRec extends AbstractEntityImage {
             ug = ug.apply(backColor.bg());
         }
 
-		HColor headerBackcolor = getEntity().getColors(getSkinParam()).getColor(ColorType.HEADER);
+		HColor headerBackcolor = getEntity().getColors().getColor(ColorType.HEADER);
 		if (headerBackcolor == null) {
             headerBackcolor = SkinParamUtils.getColor(getSkinParam(), getStereo(), ColorParam.recHeaderBackground);
 		}
@@ -201,7 +203,7 @@ public class EntityImageRec extends AbstractEntityImage {
 		UGraphic ugHeader = ug;
 
 		final Shadowable rect = new URectangle(widthTotal, heightTotal).rounded(roundCorner)
-            .withComment(getEntity().getCodeGetName());
+            .withCommentAndCodeLine(getEntity().getCodeGetName(), getEntity().getCodeLine());
 		if (getSkinParam().shadowing(getEntity().getStereotype())) {
 			rect.setDeltaShadow(4);
 		}
@@ -224,7 +226,7 @@ public class EntityImageRec extends AbstractEntityImage {
 			ugHeader.apply(stroke).draw(rect2);
 			ugHeader.apply(stroke).apply(UTranslate.dy(dimHeader.getHeight() - rect3.getHeight())).draw(rect3);
 			rect.setDeltaShadow(0);
-			ug.apply(stroke).apply(new HColorNone().bg()).draw(rect);
+			ug.apply(stroke).apply(HColors.generalBackground().bg()).draw(rect);
 		} else {
 			ug.apply(stroke).draw(rect);
 		}
@@ -247,7 +249,7 @@ public class EntityImageRec extends AbstractEntityImage {
     }
 
 	final public void drawU(UGraphic ug) {
-		ug.startGroup(getEntity().getIdent().toString("."));
+		ug.startGroup(Collections.singletonMap(UGroupType.CLASS, getEntity().getIdent().toString(".")));
 		if (url != null) {
 			ug.startUrl(url);
 		}
@@ -261,7 +263,7 @@ public class EntityImageRec extends AbstractEntityImage {
 	}
 
 	private UStroke getStroke() {
-		UStroke stroke = lineConfig.getColors(getSkinParam()).getSpecificLineStroke();
+		UStroke stroke = lineConfig.getColors().getSpecificLineStroke();
 		if (stroke == null) {
 			stroke = new UStroke(1.5);
 		}
@@ -288,7 +290,7 @@ public class EntityImageRec extends AbstractEntityImage {
         EntityImageRec e = new EntityImageRec(group, skinParam,
                                               new Dimension2DDouble(maxX - minX, maxY - minY),
                                               borderColor,
-                                              skinParam.getBackgroundColor(false),
+                                              skinParam.getBackgroundColor(),
                                               new PortionShower() {
                                                   public boolean showPortion(EntityPortion portion, IEntity entity) {
                                                       return true;
@@ -297,37 +299,38 @@ public class EntityImageRec extends AbstractEntityImage {
         e.drawInternal(ug.apply(new UTranslate(minX, minY)));
     }
 
-	private static TextBlockWidth getTextBlockAttribute(IGroup group, ISkinParam skinParam) {
-		final TextBlockWidth attribute;
-		final List<Member> members = group.getBodier().getFieldsToDisplay();
+	private static TextBlock getTextBlockAttribute(IGroup group, ISkinParam skinParam) {
+		final TextBlock tb;
+		final Display members = group.getBodier().getFieldsToDisplay();
 		if (members.size() == 0) {
-			attribute = new TextBlockEmpty();
+			tb = new TextBlockEmpty();
 		} else {
-			attribute = new MethodsOrFieldsArea(members, FontParam.STATE_ATTRIBUTE, skinParam, group.getStereotype(),
-					null, SName.stateDiagram);
+			tb = new MethodsOrFieldsArea(members, skinParam, null, null);
 		}
-		return attribute;
+		return tb;
 	}
 
     public static void drawPackageStyle0(UGraphic ug,
-                                        PackageStyle packageStyle,
-                                        IGroup group,
-                                        ISkinParam skinParam,
-                                        HColor borderColor,
-                                        double minX,
-                                        double minY,
-                                        double maxX,
-                                        double maxY,
-                                        double xTitle,
-                                        double yTitle,
-                                        TextBlock ztitle,
-                                        TextBlock zstereo) {
-        UStroke stroke = group.getColors(skinParam).getSpecificLineStroke();
+                                         PackageStyle packageStyle,
+                                         IGroup group,
+                                         ISkinParam skinParam,
+                                         HColor borderColor,
+                                         double minX,
+                                         double minY,
+                                         double maxX,
+                                         double maxY,
+                                         double xTitle,
+                                         double yTitle,
+                                         TextBlock ztitle,
+                                         TextBlock zstereo,
+                                         double rounded,
+                                         double shadowing) {
+        UStroke stroke = group.getColors().getSpecificLineStroke();
         if (stroke == null) {
             stroke = new UStroke(1.5);
         }
-        if (group.getColors(skinParam).getColor(ColorType.LINE) != null) {
-            borderColor = group.getColors(skinParam).getColor(ColorType.LINE);
+        if (group.getColors().getColor(ColorType.LINE) != null) {
+            borderColor = group.getColors().getColor(ColorType.LINE);
         }
 
 		final Dimension2D total = new Dimension2DDouble(maxX - minX, maxY - minY);
@@ -340,11 +343,11 @@ public class EntityImageRec extends AbstractEntityImage {
 		}
 
         Stereotype stereotype = group.getStereotype();
-		HColor backColor = group.getColors(skinParam).getColor(ColorType.BACK);
+		HColor backColor = group.getColors().getColor(ColorType.BACK);
 		if (backColor == null) {
             backColor = SkinParamUtils.getColor(skinParam, stereotype, ColorParam.classBackground);
 		}
-		HColor headerBackcolor = group.getColors(skinParam).getColor(ColorType.HEADER);
+		HColor headerBackcolor = group.getColors().getColor(ColorType.HEADER);
 		if (headerBackcolor == null) {
             headerBackcolor = skinParam.getHtmlColor(ColorParam.recHeaderBackground, stereotype, false);
             if (headerBackcolor == null) {
@@ -352,20 +355,22 @@ public class EntityImageRec extends AbstractEntityImage {
             }
 		}
 
-		final TextBlockWidth attribute = getTextBlockAttribute(group, skinParam);
+		final TextBlock attribute = getTextBlockAttribute(group, skinParam);
 		final double attributeHeight = attribute.calculateDimension(ug.getStringBounder()).getHeight();
-		final RoundedContainer r = new RoundedContainer(total, suppY,
-				attributeHeight + (attributeHeight > 0 ? IEntityImage.MARGIN : 0),
-                borderColor, headerBackcolor,
-                backColor, stroke);
-		r.drawU(ug.apply(new UTranslate(minX, minY)), skinParam.shadowing(group.getStereotype()));
+		final RoundedContainer r =
+            new RoundedContainer(total, suppY,
+                                 attributeHeight + (attributeHeight > 0 ? IEntityImage.MARGIN : 0),
+                                 borderColor, headerBackcolor,
+                                 backColor, stroke,
+                                 rounded, shadowing);
+		r.drawU(ug.apply(new UTranslate(minX, minY)));
 
 		if (ztitle != null) {
 			ztitle.drawU(ug.apply(new UTranslate(xTitle, yTitle)));
 		}
 
 		if (attributeHeight > 0) {
-			attribute.asTextBlock(total.getWidth()).drawU(
+			attribute.drawU(
 					ug.apply(new UTranslate(minX + IEntityImage.MARGIN, minY + suppY + IEntityImage.MARGIN / 2.0)));
 		}
 

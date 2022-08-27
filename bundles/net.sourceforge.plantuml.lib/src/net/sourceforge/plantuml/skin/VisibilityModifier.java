@@ -68,7 +68,7 @@ public enum VisibilityModifier {
 			ColorParam.iconPackageBackground),
 	PUBLIC_METHOD(StringUtils.PUBLIC_METHOD, ColorParam.iconPublic, ColorParam.iconPublicBackground),
 
-    REDEFINED(StringUtils.REDEFINED, ColorParam.iconRedefined, ColorParam.iconRedefinedBackground);
+    REDEFINED(StringUtils.REDEFINED, ColorParam.iconRedefined, ColorParam.iconRedefinedBackground),
 	IE_MANDATORY(StringUtils.IE_MANDATORY, ColorParam.iconIEMandatory, ColorParam.iconIEMandatory);
 
 	private final ColorParam foregroundParam;

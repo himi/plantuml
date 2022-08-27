@@ -38,6 +38,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.sourceforge.plantuml.ISkinSimple;
+import net.sourceforge.plantuml.api.ThemeStyle;
 import net.sourceforge.plantuml.classdiagram.command.CommandAddMethod;
 import net.sourceforge.plantuml.classdiagram.command.CommandHideShow2;
 import net.sourceforge.plantuml.classdiagram.command.CommandNamespaceSeparator;
@@ -49,12 +50,14 @@ import net.sourceforge.plantuml.command.CommandPackage;
 import net.sourceforge.plantuml.command.CommandPackageEmpty;
 import net.sourceforge.plantuml.command.CommandPage;
 import net.sourceforge.plantuml.command.CommandRankDir;
-import net.sourceforge.plantuml.command.UmlDiagramFactory;
+import net.sourceforge.plantuml.command.CommonCommands;
+import net.sourceforge.plantuml.command.PSystemCommandFactory;
 import net.sourceforge.plantuml.command.note.CommandFactoryNote;
 import net.sourceforge.plantuml.command.note.CommandFactoryNoteOnEntity;
 import net.sourceforge.plantuml.command.note.CommandFactoryNoteOnLink;
 import net.sourceforge.plantuml.command.regex.RegexLeaf;
 import net.sourceforge.plantuml.command.regex.RegexOr;
+import net.sourceforge.plantuml.core.UmlSource;
 import net.sourceforge.plantuml.descdiagram.command.CommandNewpage;
 import net.sourceforge.plantuml.sysml2.command.CommandSysML2;
 import net.sourceforge.plantuml.sysml2.command.CommandSysML2Compartment;
@@ -62,17 +65,11 @@ import net.sourceforge.plantuml.sysml2.command.CommandSysML2End;
 import net.sourceforge.plantuml.sysml2.command.CommandSysML2Link;
 import net.sourceforge.plantuml.sysml2.command.CommandSysML2Start;
 
-public class SysML2DiagramFactory extends UmlDiagramFactory {
-
-	private final ISkinSimple skinParam;
-
-	public SysML2DiagramFactory(ISkinSimple skinParam) {
-		this.skinParam = skinParam;
-	}
+public class SysML2DiagramFactory extends PSystemCommandFactory {
 
 	@Override
-	public SysML2Diagram createEmptyDiagram() {
-		return new SysML2Diagram(skinParam);
+	public SysML2Diagram createEmptyDiagram(ThemeStyle style, UmlSource source, ISkinSimple skinParam) {
+		return new SysML2Diagram(style, source, skinParam);
 	}
 
 	@SuppressWarnings("rawtypes")
@@ -86,7 +83,7 @@ public class SysML2DiagramFactory extends UmlDiagramFactory {
         cmds.add(new CommandSysML2End());
         cmds.add(new CommandSysML2Link());
 
-		addCommonHides(cmds);
+        CommonCommands.addCommonHides(cmds);
 		cmds.add(new CommandHideShow2());
 
 		cmds.add(new CommandPackage());
@@ -119,8 +116,8 @@ public class SysML2DiagramFactory extends UmlDiagramFactory {
 
 		cmds.add(new CommandNamespaceSeparator());
 
-		addTitleCommands(cmds);
-		addCommonCommands2(cmds);
+		CommonCommands.addTitleCommands(cmds);
+		CommonCommands.addCommonCommands2(cmds);
 
 		return cmds;
 	}

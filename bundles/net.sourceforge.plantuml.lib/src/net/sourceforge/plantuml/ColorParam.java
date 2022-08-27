@@ -80,8 +80,8 @@ public enum ColorParam {
 	iconPublic(HColors.COL_038048), 
 	iconPublicBackground(HColors.COL_84BE84),
 	iconIEMandatory(HColors.BLACK),
-	iconRedefined(HColor.BLACK),
-	iconRedefinedBackground(HColor.COL_FFFF44),
+	iconRedefined(HColors.BLACK),
+	iconRedefinedBackground(HColors.COL_FFFF44),
 
 	arrowLollipop(HColors.WHITE),
 

@@ -99,4 +99,9 @@ public class BodierJSon implements Bodier {
 		this.json = json;
 	}
 
+	@Override
+	public void setEnhanced() {
+		
+	}
+
 }

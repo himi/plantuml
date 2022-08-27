@@ -35,13 +35,12 @@
  */
 package net.sourceforge.plantuml.sysml2.command;
 
-import net.sourceforge.plantuml.ColorParam;
 import net.sourceforge.plantuml.Direction;
 import net.sourceforge.plantuml.LineLocation;
 import net.sourceforge.plantuml.StringUtils;
 import net.sourceforge.plantuml.Url;
 import net.sourceforge.plantuml.UrlBuilder;
-import net.sourceforge.plantuml.UrlBuilder.ModeUrl;
+import net.sourceforge.plantuml.UrlMode;
 import net.sourceforge.plantuml.command.CommandExecutionResult;
 import net.sourceforge.plantuml.command.SingleLineCommand2;
 import net.sourceforge.plantuml.command.regex.IRegex;
@@ -60,9 +59,11 @@ import net.sourceforge.plantuml.cucadiagram.LinkType;
 import net.sourceforge.plantuml.cucadiagram.Stereotype;
 import net.sourceforge.plantuml.descdiagram.command.Labels;
 import net.sourceforge.plantuml.graphic.USymbol;
+import net.sourceforge.plantuml.graphic.USymbols;
 import net.sourceforge.plantuml.graphic.color.ColorParser;
 import net.sourceforge.plantuml.graphic.color.ColorType;
 import net.sourceforge.plantuml.sysml2.SysML2Diagram;
+import net.sourceforge.plantuml.ugraphic.color.NoSuchColorException;
 
 public class CommandSysML2Link extends SingleLineCommand2<SysML2Diagram> {
 
@@ -225,7 +226,7 @@ public class CommandSysML2Link extends SingleLineCommand2<SysML2Diagram> {
 	}
 
 	@Override
-	protected CommandExecutionResult executeArg(SysML2Diagram diagram, LineLocation location, RegexResult arg) {
+	protected CommandExecutionResult executeArg(SysML2Diagram diagram, LineLocation location, RegexResult arg) throws NoSuchColorException {
 		final String ent1String = arg.get("ENT1", 0);
 		final String ent2String = arg.get("ENT2", 0);
 		final Ident ident1 = diagram.buildFullyQualified(ent1String);
@@ -248,24 +249,25 @@ public class CommandSysML2Link extends SingleLineCommand2<SysML2Diagram> {
 		final IEntity cl1 = getFoo1(diagram, ent1String, code1, ident1, ident1pure);
 		final IEntity cl2 = getFoo2(diagram, ent2String, code2, ident2, ident2pure);
 
-		Link link = new Link(cl1, cl2, linkType, Display.getWithNewlines(labels.getLabelLink()), queue.length(),
-				labels.getFirstLabel(), labels.getSecondLabel(), diagram.getLabeldistance(), diagram.getLabelangle(),
-				diagram.getSkinParam().getCurrentStyleBuilder());
+		Link link = new Link(diagram.getSkinParam().getCurrentStyleBuilder(), cl1, cl2, linkType, Display.getWithNewlines(labels.getLabelLink()), queue.length(),
+				labels.getFirstLabel(), labels.getSecondLabel(), diagram.getLabeldistance(), diagram.getLabelangle());
 		link.setLinkArrow(labels.getLinkArrow());
 		if (dir == Direction.LEFT || dir == Direction.UP) {
 			link = link.getInv();
 		}
-		link.setColors(color().getColor(arg, diagram.getSkinParam().getIHtmlColorSet()));
-		link.applyStyle(arg.getLazzy("ARROW_STYLE", 0));
+
+		link.setColors(color().getColor(diagram.getSkinParam().getThemeStyle(), arg,
+				diagram.getSkinParam().getIHtmlColorSet()));
+		link.applyStyle(diagram.getSkinParam().getThemeStyle(), arg.getLazzy("ARROW_STYLE", 0));
 		if (arg.get("STEREOTYPE", 0) != null) {
-			final Stereotype stereotype = new Stereotype(arg.get("STEREOTYPE", 0));
-			link.setColors(link.getColors().applyStereotype(stereotype, diagram.getSkinParam(), ColorParam.arrow));
+			final Stereotype stereotype = Stereotype.build(arg.get("STEREOTYPE", 0));
+			link.setStereotype(stereotype);
 		}
 
 		final String urlString = arg.get("URL", 0);
 		if (urlString != null) {
 			final UrlBuilder urlBuilder = new UrlBuilder(diagram.getSkinParam().getValue("topurl"),
-                                                         ModeUrl.STRICT);
+                                                         UrlMode.STRICT);
 			final Url url = urlBuilder.getUrl(urlString);
 			link.setUrl(url);
 		}
@@ -308,14 +310,14 @@ public class CommandSysML2Link extends SingleLineCommand2<SysML2Diagram> {
 		final String codeString = code.getName();
 		if (ident.getLast().startsWith("()")) {
 			ident = ident.removeStartingParenthesis();
-			return diagram.getOrCreateLeaf(ident, ident.toCode(diagram), LeafType.DESCRIPTION, USymbol.INTERFACE);
+			return diagram.getOrCreateLeaf(ident, ident.toCode(diagram), LeafType.DESCRIPTION, USymbols.INTERFACE);
 		}
 		final char codeChar = codeString.length() > 2 ? codeString.charAt(0) : 0;
 		final String tmp3 = StringUtils.eventuallyRemoveStartingAndEndingDoubleQuote(codeString, "\"([:");
 		final Ident ident3 = diagram.buildFullyQualified(tmp3);
 		final Code code3 = diagram.buildCode(tmp3);
 		if (codeChar == '(') {
-			return diagram.getOrCreateLeaf(ident3, code3, LeafType.USECASE, USymbol.USECASE);
+			return diagram.getOrCreateLeaf(ident3, code3, LeafType.USECASE, USymbols.USECASE);
 		} else if (codeChar == ':') {
 			return diagram.getOrCreateLeaf(ident3, code3, LeafType.DESCRIPTION,
                                            diagram.getSkinParam().actorStyle().toUSymbol());
