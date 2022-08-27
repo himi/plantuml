@@ -1,0 +1,82 @@
+/* ========================================================================
+ * PlantUML : a free UML diagram generator
+ * ========================================================================
+ *
+ * (C) Copyright 2009-2023, Arnaud Roques
+ *
+ * Project Info:  https://plantuml.com
+ * 
+ * If you like this project or if you find it useful, you can support us at:
+ * 
+ * https://plantuml.com/patreon (only 1$ per month!)
+ * https://plantuml.com/paypal
+ * 
+ * This file is part of PlantUML.
+ *
+ * THE ACCOMPANYING PROGRAM IS PROVIDED UNDER THE TERMS OF THIS ECLIPSE PUBLIC
+ * LICENSE ("AGREEMENT"). [Eclipse Public License - v 1.0]
+ * 
+ * ANY USE, REPRODUCTION OR DISTRIBUTION OF THE PROGRAM CONSTITUTES
+ * RECIPIENT'S ACCEPTANCE OF THIS AGREEMENT.
+ * 
+ * You may obtain a copy of the License at
+ * 
+ * http://www.eclipse.org/legal/epl-v10.html
+ * 
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ * 
+ *
+ * Original Author:  Arnaud Roques
+ */
+package net.sourceforge.plantuml.sequencediagram;
+
+import net.sourceforge.plantuml.style.SName;
+import net.sourceforge.plantuml.style.StyleSignatureBasic;
+import net.sourceforge.plantuml.style.Styleable;
+
+public enum ParticipantType implements Styleable {
+	PARTICIPANT, //
+	ACTOR, //
+	BOUNDARY, //
+	CONTROL, //
+	ENTITY, //
+	QUEUE, //
+	DATABASE, //
+	COLLECTIONS;
+
+	private ParticipantType() {
+	}
+
+	public StyleSignatureBasic getStyleSignature() {
+		if (this == PARTICIPANT)
+			return StyleSignatureBasic.of(SName.root, SName.element, SName.sequenceDiagram, SName.participant);
+
+		if (this == ACTOR)
+			return StyleSignatureBasic.of(SName.root, SName.element, SName.sequenceDiagram, SName.actor);
+
+		if (this == BOUNDARY)
+			return StyleSignatureBasic.of(SName.root, SName.element, SName.sequenceDiagram, SName.boundary);
+
+		if (this == CONTROL)
+			return StyleSignatureBasic.of(SName.root, SName.element, SName.sequenceDiagram, SName.control);
+
+		if (this == ENTITY)
+			return StyleSignatureBasic.of(SName.root, SName.element, SName.sequenceDiagram, SName.entity);
+
+		if (this == QUEUE)
+			return StyleSignatureBasic.of(SName.root, SName.element, SName.sequenceDiagram, SName.queue);
+
+		if (this == DATABASE)
+			return StyleSignatureBasic.of(SName.root, SName.element, SName.sequenceDiagram, SName.database);
+
+		if (this == COLLECTIONS)
+			return StyleSignatureBasic.of(SName.root, SName.element, SName.sequenceDiagram, SName.collections);
+
+		return null;
+	}
+
+}
