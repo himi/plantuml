@@ -45,12 +45,12 @@ import net.sourceforge.plantuml.ugraphic.UStroke;
 import net.sourceforge.plantuml.ugraphic.UTranslate;
 
 class USymbolSendAccept extends USymbol {
-	private final SkinParameter skinParameter;
+	private final SName sname;
     private final boolean isSend;
 	private final double protrusion = 20.0;
 
-	public USymbolSendAccept(SkinParameter skinParameter, boolean isSend) {
-		this.skinParameter = skinParameter;
+	public USymbolSendAccept(SName sname, boolean isSend) {
+		this.sname = sname;
         this.isSend = isSend;
 	}
 

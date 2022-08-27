@@ -71,6 +71,8 @@ public class StringUtils {
 	public static final char BOLD_START = '\uEEF2';
 	public static final char BOLD_END = '\uEEF1';
 
+	public static final char REDEFINED = '\uEFFF';
+
 	// Used in BackSlash
 	public static final char PRIVATE_BLOCK = '\uE000';
 

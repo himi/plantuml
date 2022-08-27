@@ -148,6 +148,11 @@ public enum SName {
 	spotClass, //
 	spotAbstractClass, //
 
+    spotUsage, //
+
+    send, //
+    accept, //
+
 	wbsDiagram, //
 	yamlDiagram; //
 

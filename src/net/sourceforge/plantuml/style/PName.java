@@ -42,6 +42,7 @@ public enum PName {
 	FontStyle, //
 	BackGroundColor, //
 	RoundCorner, //
+	UsageRoundCorner, //
 	LineThickness, //
 	DiagonalCorner, //
 	HyperLinkColor, //
