@@ -38,7 +38,6 @@ package net.sourceforge.plantuml.svek.image;
 import java.util.Collections;
 
 import net.sourceforge.plantuml.ColorParam;
-import net.sourceforge.plantuml.CornerParam;
 import net.sourceforge.plantuml.Dimension2DDouble;
 import net.sourceforge.plantuml.FontParam;
 import net.sourceforge.plantuml.ISkinParam;
@@ -62,6 +61,10 @@ import net.sourceforge.plantuml.graphic.StringBounder;
 import net.sourceforge.plantuml.graphic.TextBlock;
 import net.sourceforge.plantuml.graphic.TextBlockEmpty;
 import net.sourceforge.plantuml.graphic.color.ColorType;
+import net.sourceforge.plantuml.style.PName;
+import net.sourceforge.plantuml.style.SName;
+import net.sourceforge.plantuml.style.Style;
+import net.sourceforge.plantuml.style.StyleSignatureBasic;
 import net.sourceforge.plantuml.svek.AbstractEntityImage;
 import net.sourceforge.plantuml.svek.IEntityImage;
 import net.sourceforge.plantuml.svek.PackageStyle;
@@ -124,30 +127,28 @@ public class EntityImageRec extends AbstractEntityImage {
 
 		header = new EntityImageClassHeader(entity, getSkinParam(), portionShower);
 
-        final CornerParam cornerParam;
         if (entity.isGroup() && (entity instanceof IGroup)) {
         	IGroup group = (IGroup) entity;
             switch (group.getGroupType()) {
             case STATE:
             case REC_USAGE:
-                cornerParam = CornerParam.usage;
+                this.roundCorner = getStyle().value(PName.UsageRoundCorner).asDouble();
                 break;
             default:
-                cornerParam = CornerParam.DEFAULT;
+                this.roundCorner = getStyle().value(PName.RoundCorner).asDouble();
             	break;
             }
         } else {
             switch (entity.getLeafType()) {
             case USAGE:
             case REC_USAGE:
-                cornerParam = CornerParam.usage;
+                this.roundCorner = getStyle().value(PName.UsageRoundCorner).asDouble();
                 break;	
             default:
-                cornerParam = CornerParam.DEFAULT;
+                this.roundCorner = getStyle().value(PName.RoundCorner).asDouble();
                	break;
             }
         }
-        this.roundCorner = getSkinParam().getRoundCorner(cornerParam, null);
 
 		this.url = entity.getUrl99();
 
@@ -260,6 +261,13 @@ public class EntityImageRec extends AbstractEntityImage {
 			ug.closeUrl();
 		}
 		ug.closeGroup();
+	}
+
+	private Style getStyle() {
+		return StyleSignatureBasic.of(SName.root, SName.element, SName.sysml2Diagram, SName.class_) //
+				.withTOBECHANGED(getEntity().getStereotype()) //
+				.with(getEntity().getStereostyles()) //
+				.getMergedStyle(getSkinParam().getCurrentStyleBuilder());
 	}
 
 	private UStroke getStroke() {

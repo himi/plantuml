@@ -124,6 +124,7 @@ public enum SName {
 	stereotype, //
 	storage, //
 	swimlane, //
+	sysml2Diagram, //
 	task, //
 	timeline, //
 	timingDiagram, //
