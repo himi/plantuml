@@ -10,6 +10,7 @@ root {
   FontStyle plain
   HorizontalAlignment left
   RoundCorner 0
+  UsageRoundCorner 20.0
   DiagonalCorner 0
   LineThickness 1.0
   LineColor #181818
