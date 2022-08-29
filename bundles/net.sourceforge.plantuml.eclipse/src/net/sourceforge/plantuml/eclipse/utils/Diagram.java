@@ -200,4 +200,14 @@ public class Diagram {
 	public int getImageCount() {
 		return imageCount;
 	}
+
+	private DiagramTextProvider diagramTextProvider;
+
+	public DiagramTextProvider getDiagramTextProvider() {
+		return diagramTextProvider;
+	}
+
+	public void setDiagramTextProvider(DiagramTextProvider diagramTextProvider) {
+		this.diagramTextProvider = diagramTextProvider;
+	}
 }

@@ -23,6 +23,7 @@ import org.eclipse.ui.plugin.AbstractUIPlugin;
 import org.osgi.framework.BundleContext;
 
 import net.sourceforge.plantuml.eclipse.utils.DiagramTextProvider;
+import net.sourceforge.plantuml.eclipse.utils.ExternalProcessor;
 import net.sourceforge.plantuml.eclipse.utils.ILinkOpener;
 import net.sourceforge.plantuml.eclipse.utils.PlantumlUtil;
 import net.sourceforge.plantuml.preferences.DiagramTextProvidersPreferencePage;
@@ -243,4 +244,28 @@ public class Activator extends AbstractUIPlugin implements DiagramTextProviderRe
 			}
 		}
 	}
+
+
+	private ExternalProcessor[] externalProcessors;
+
+    public ExternalProcessor[] getExternalProcessors() {
+        if (externalProcessors != null) return externalProcessors;
+        IExtensionPoint ep = Platform.getExtensionRegistry().getExtensionPoint(getBundle().getSymbolicName() + ".externalProcessor");
+        IExtension[] extensions = ep.getExtensions();
+        List<ExternalProcessor> ret = new ArrayList<>();
+        for (int i = 0; i < extensions.length; i++) {
+            for (IConfigurationElement ces: extensions[i].getConfigurationElements()) {
+                String name = ces.getName();
+                if ("externalProcessor".equals(name)) {
+                    try {
+                        ExternalProcessor exp = (ExternalProcessor) ces.createExecutableExtension("processorClass");
+                        ret.add(exp);
+                    } catch (Exception e) {
+                    }
+                }
+            }
+        }
+        externalProcessors = ret.toArray(new ExternalProcessor[ret.size()]);
+        return externalProcessors;
+    }
 }

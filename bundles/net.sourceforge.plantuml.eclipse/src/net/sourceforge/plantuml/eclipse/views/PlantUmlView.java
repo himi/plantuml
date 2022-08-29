@@ -37,6 +37,8 @@ import net.sourceforge.plantuml.eclipse.imagecontrol.jface.actions.ZoomAction;
 import net.sourceforge.plantuml.eclipse.imagecontrol.jface.actions.ZoomFitAction;
 import net.sourceforge.plantuml.eclipse.imagecontrol.jface.actions.ZoomResetAction;
 import net.sourceforge.plantuml.eclipse.utils.Diagram;
+import net.sourceforge.plantuml.eclipse.utils.DiagramTextProvider;
+import net.sourceforge.plantuml.eclipse.utils.ExternalProcessor;
 import net.sourceforge.plantuml.eclipse.utils.ILinkOpener;
 import net.sourceforge.plantuml.eclipse.utils.LinkData;
 import net.sourceforge.plantuml.eclipse.utils.PlantumlConstants;
@@ -45,6 +47,7 @@ import net.sourceforge.plantuml.eclipse.views.actions.CopyAction;
 import net.sourceforge.plantuml.eclipse.views.actions.CopyAsciiAction;
 import net.sourceforge.plantuml.eclipse.views.actions.CopySourceAction;
 import net.sourceforge.plantuml.eclipse.views.actions.ExportAction;
+import net.sourceforge.plantuml.eclipse.views.actions.ExternalAction;
 import net.sourceforge.plantuml.eclipse.views.actions.PrintAction;
 import net.sourceforge.plantuml.eclipse.views.actions.SaveAction;
 
@@ -195,6 +198,14 @@ public class PlantUmlView extends AbstractDiagramSourceView implements ILinkSupp
 				return getCurrentImageControl();
 			};
 		});
+        for (ExternalProcessor exp: Activator.getDefault().getExternalProcessors()) {
+            menuSupport.addMenuAction(new ExternalAction(exp, null, diagram) {
+                @Override
+                public ImageControl getControl() {
+                    return getCurrentImageControl();
+                };
+            });
+        }
 		menuSupport.addMenuAction(new PrintAction(null) {
 			@Override
 			public ImageControl getControl() {
@@ -308,6 +319,11 @@ public class PlantUmlView extends AbstractDiagramSourceView implements ILinkSupp
 	@Override
 	public String getDiagramText() {
 		return diagram != null ? diagram.getTextDiagram() : null;
+	}
+
+	@Override
+	protected void setDiagramTextProvider(DiagramTextProvider diagramTextProvider) {
+		diagram.setDiagramTextProvider(diagramTextProvider);
 	}
 
 	private static class DiagramData {

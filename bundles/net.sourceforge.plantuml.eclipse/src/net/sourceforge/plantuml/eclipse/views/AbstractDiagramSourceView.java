@@ -578,6 +578,9 @@ public abstract class AbstractDiagramSourceView extends ViewPart {
 		return null;
 	}
 
+	protected void setDiagramTextProvider(DiagramTextProvider diagramTextProvider) {
+	}
+
 	private boolean updateDiagramText(final IWorkbenchPart activePart, final ISelection selection, final IPath path) {
 		if (activePart != null) {
 			// TODO: do this in a Job
@@ -597,6 +600,7 @@ public abstract class AbstractDiagramSourceView extends ViewPart {
 						// default to @startuml ... @enduml diagram
 						diagramText = ensureDiagram(diagramText);
 						updateDiagramText(diagramText, path, markerAttributes);
+						setDiagramTextProvider(diagramTextProvider);
 						return true;
 					}
 				}
