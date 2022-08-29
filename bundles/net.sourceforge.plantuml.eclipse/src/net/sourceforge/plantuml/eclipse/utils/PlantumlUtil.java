@@ -2,8 +2,10 @@ package net.sourceforge.plantuml.eclipse.utils;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IMarker;
@@ -25,11 +27,16 @@ import net.sourceforge.plantuml.FileFormat;
 import net.sourceforge.plantuml.FileFormatOption;
 import net.sourceforge.plantuml.SourceStringReader;
 import net.sourceforge.plantuml.eclipse.Activator;
+import net.sourceforge.plantuml.util.DiagramData;
+import net.sourceforge.plantuml.util.DiagramImageData;
+import net.sourceforge.plantuml.util.DiagramIntent;
+import net.sourceforge.plantuml.util.DiagramIntentProvider;
 
 public class PlantumlUtil {
 
 	public static final String PLANTUML_MARKER = "plantumlmarker";
 	public static final String ORIGINAL_PATH_ATTRIBUTE = "original";
+	public static final String DIAGRAM_INTENT_PROVIDER_ID_ATTRIBUTE = "diagramIntentProviderId";
 	public static final String DIAGRAM_SOURCE_ATTRIBUTE = "diagramSource";
 	public static final String TARGET_PATH_ATTRIBUTE = "target";
 
@@ -53,7 +60,6 @@ public class PlantumlUtil {
 			attributes.put(DIAGRAM_SOURCE_ATTRIBUTE, textDiagram);
 			attributes.put(TARGET_PATH_ATTRIBUTE, (target != null ? target.toString() : null));
 			try {
-				//				System.out.println("Updating marker for " + file.getFullPath() + ": " + attributes);
 				marker.setAttributes(attributes);
 			} catch (final CoreException e) {
 			}
@@ -88,8 +94,6 @@ public class PlantumlUtil {
 			}
 		}
 
-		private Diagram diagram;
-
 		@Override
 		public boolean visit(final IResourceDelta delta) throws CoreException {
 			if (delta.getKind() != IResourceDelta.CHANGED || (delta.getFlags() & IResourceDelta.CONTENT) == 0) {
@@ -100,27 +104,26 @@ public class PlantumlUtil {
 				final IMarker marker = getPlantUmlMarker((IFile) resource, false);
 				if (marker != null) {
 					final Object target = marker.getAttribute(TARGET_PATH_ATTRIBUTE);
+					final Object diagramIntentProviderId = marker.getAttribute(DIAGRAM_INTENT_PROVIDER_ID_ATTRIBUTE);
 					if (target != null) {
 						final IPath path = resource.getFullPath();
-						//						System.out.println("Updating image for " + path + " @ " + target);
-						for (final DiagramTextProvider diagramTextProvider : Activator.getDefault().getDiagramTextProviders(null)) {
-							if (diagramTextProvider instanceof DiagramTextProvider2) {
-								final DiagramTextProvider2 diagramTextProvider2 = (DiagramTextProvider2) diagramTextProvider;
-								if (diagramTextProvider2.supportsPath(path)) {
-									final String textDiagram = diagramTextProvider2.getDiagramText(path);
-									//									System.out.println("Diagram for " + path + ": " + textDiagram);
-									if (textDiagram != null) {
-										if (diagram == null) {
-											diagram = new Diagram();
+						final WorkspaceDiagramIntentProviderContext intentProviderContext = new WorkspaceDiagramIntentProviderContext(path);
+						for (final DiagramIntentProvider diagramIntentProvider : Activator.getDefault().getDiagramIntentProviders(null)) {
+							if (diagramIntentProviderId == null || diagramIntentProviderId.toString().equals(Activator.getDefault().getDiagramIntentProviderId(diagramIntentProvider))) {
+								final Collection<? extends DiagramIntent> diagramInfos = diagramIntentProvider.getDiagramInfos(intentProviderContext);
+								if (diagramInfos != null) {
+									for (final DiagramIntent diagramIntent : diagramInfos) {
+										final String textDiagram = diagramIntent.getDiagramText();
+										if (textDiagram != null) {
+											final DiagramData diagram = new DiagramData(textDiagram);
+											diagram.setOriginal(path);
+											try {
+												saveDiagramImage(path, textDiagram, diagram.getImage(), new Path(target.toString()), false);
+											} catch (final Exception e) {
+												System.err.println(e);
+											}
+											return false;
 										}
-										diagram.setTextDiagram(textDiagram);
-										try {
-											final ImageData image = diagram.getImage(path, 0, null);
-											saveDiagramImage(path, textDiagram, image, new Path(target.toString()), false);
-										} catch (final Exception e) {
-											System.err.println(e);
-										}
-										break;
 									}
 								}
 							}
@@ -132,12 +135,31 @@ public class PlantumlUtil {
 		}
 	}
 
+	public static void saveDiagramImage(final DiagramImageData diagramImageData, final IPath path, final boolean b) throws Exception {
+		final Function<Integer, String> fileNameProvider = PlantumlUtil.getImageFileNameProvider(path.lastSegment());
+		final DiagramData diagram = diagramImageData.getDiagramData();
+		if (fileNameProvider != null) {
+			final IPath folderPath = path.removeLastSegments(1);
+			final int imageCount = diagram.getImageCount();
+			for (int i = 0; i < imageCount; i++) {
+				final IPath imagePath = folderPath.append(fileNameProvider.apply(i));
+				saveDiagramImage(diagramImageData.getSourcePath(), diagram.getTextDiagram(), i, diagram.getImage(i, null), imagePath, true);
+			}
+		} else {
+			saveDiagramImage(diagramImageData.getSourcePath(), diagram.getTextDiagram(), diagramImageData.getImageNum(), diagramImageData.getImage(), path, true);
+		}
+	}
+
 	public static void saveDiagramImage(final IPath sourcePath, final String textDiagram, final ImageData image, final IPath targetPath, final boolean create) throws Exception {
+		saveDiagramImage(sourcePath, textDiagram, 0, image, targetPath, create);
+	}
+
+	private static void saveDiagramImage(final IPath sourcePath, final String textDiagram, final int imageNum, final ImageData image, final IPath targetPath, final boolean create) throws Exception {
 		final IFile file = ResourcesPlugin.getWorkspace().getRoot().getFile(targetPath);
 		if (file != null && (create || file.exists())) {
 			final String ext = targetPath.getFileExtension();
 			if ("svg".equals(ext)) {
-				createSvgFile(file, textDiagram);
+				createSvgFile(file, textDiagram, imageNum);
 			} else if ("puml".equals(ext) || "plantuml".equals(ext)) {
 				saveImage(file, textDiagram.getBytes());
 			} else {
@@ -172,10 +194,23 @@ public class PlantumlUtil {
 		file.setDerived(true, progressMonitor);
 	}
 
-	private static void createSvgFile(final IFile file, final String textDiagram) throws Exception {
+	private static void createSvgFile(final IFile file, final String textDiagram, final int imageNum) throws Exception {
 		final ByteArrayOutputStream outputStream = new ByteArrayOutputStream(32768);
 		final SourceStringReader reader = new SourceStringReader(textDiagram);
-		reader.outputImage(outputStream, new FileFormatOption(FileFormat.SVG));
+		reader.outputImage(outputStream, imageNum, new FileFormatOption(FileFormat.SVG));
 		saveImage(file, outputStream.toByteArray());
+	}
+
+	private final static String imageNumMarker = "#";
+
+	public static Function<Integer, String> getImageFileNameProvider(final String filePathName) {
+		final int pos = filePathName.indexOf(imageNumMarker);
+		if (pos < 0) {
+			return null;
+		} else {
+			final String filePathNamePrefix = filePathName.substring(0, pos);
+			final String filePathNameSuffix = filePathName.substring(pos + imageNumMarker.length());
+			return imageNum -> filePathNamePrefix + (imageNum + 1) + filePathNameSuffix;
+		}
 	}
 }

@@ -1,30 +1,31 @@
 package net.sourceforge.plantuml.eclipse.views.actions;
 
+import java.util.function.Supplier;
+
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.swt.graphics.ImageData;
 
-import net.sourceforge.plantuml.eclipse.imagecontrol.jface.actions.ImageControlAction;
-import net.sourceforge.plantuml.eclipse.utils.Diagram;
-import net.sourceforge.plantuml.eclipse.views.DiagramImageControl;
+import net.sourceforge.plantuml.util.DiagramImageData;
 
-public abstract class DiagramImageAction extends ImageControlAction {
+public abstract class DiagramImageAction<C> extends DiagramAction<DiagramImageData, C> {
 
-	protected final Diagram diagram;
-	
-	public DiagramImageAction(DiagramImageControl control, Diagram diagram) {
-		super(control);
-		this.diagram = diagram;
+	public DiagramImageAction(final Supplier<DiagramImageData> diagramImageDataSupplier, final C context) {
+		super(diagramImageDataSupplier, context);
 	}
-	
-    public DiagramImageAction(DiagramImageControl control) {
-    	this(control, null);
-	}
-    
-    protected IPath getSourcePath() {
-    	return ((DiagramImageControl) getControl()).getSourcePath();
-    }
 
-    protected ImageData getImage() {
-    	return ((DiagramImageControl) getControl()).getImageData();
-    }
+	protected DiagramImageData getDiagramImageData() {
+		return getDiagramData();
+	}
+
+	protected IPath getSourcePath() {
+		return getDiagramImageData().getSourcePath();
+	}
+
+	protected ImageData getImage() {
+		return getDiagramImageData().getImage();
+	}
+
+	protected int getImageNum() {
+		return getDiagramImageData().getImageNum();
+	}
 }

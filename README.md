@@ -19,24 +19,49 @@ Diagram generation is handled by (implementations of) an extension point, so you
 
 This repo uses the [EPL license](net.sourceforge.plantuml.feature/epl-v10.html). 
 
+# Community
+
+We use [Issues](https://github.com/hallvard/plantuml/issues) for issue tracking, so head there concerning bugs or suggest features (check if they already exist before adding).
+
+However, we have now (September 2021) started using [Discussions](https://github.com/hallvard/plantuml/discussions), so please consider it, before use Issues, as the dialog may resolve the issue before it is even raised! Of course, you can also ask questions about how to use PlantUML, tell us about how you use it, comment on where the plug-in should be heading, etc.
+
 # Installation
 
 We use github pages @ http://hallvard.github.io/plantuml as the update site URL, in the Help > Install New Software... dialog.
 
-# Main plugins
-- net.sourceforge.plantuml.lib - plantuml.jar packaged as a bundle
-- net.sourceforge.plantuml.eclipse - core Eclipse integration, including the extension point for providing diagrams
-- net.sourceforge.plantuml.text - diagrams based on explicit DSL code, with support for editors based on the standard Eclipse text editor
-- net.sourceforge.plantuml.jdt - diagrams based on the Eclipse Java model, with support for Java and Class File editors
-- net.sourceforge.plantuml.ecore - diagrams based on Ecore models, with support for most Ecore editors
-- net.sourceforge.plantuml.xcore - diagrams based on Xcore models, with support for the Xtext editor
+# Main plugins (net.sourceforge.plantuml.)
+- lib - plantuml.jar packaged as a bundle
+- lib.jlatexmath - fragment to the lib bundle that adds the jlatexmath lib
+- lib.elk - fragment to the lib bundle that adds the ELK layout engine lib
+- eclipse - core Eclipse integration, including the extension point for providing diagrams
+- eclipse.imagecontrol - the control for viewing the generated images
+- svg - the browser-based svg view
+- text - diagrams based on explicit DSL code, with support for editors based on the standard Eclipse text editor
+- jdt - diagrams based on the Eclipse Java model, with support for Java and Class File editors
+- ecore - diagrams based on Ecore models, with support for most Ecore editors
+- osgi - component diagrams based on OSGi meta-data
+- (xcore - diagrams based on Xcore models, with support for the Xtext editor)
+- (uml2 - diagrams based on UML2 models)
 
 # Releases
 
 Notable features in recent releases, details are found in [releases](https://github.com/hallvard/plantuml/releases).
-Note that the version numbers are a bit special, since they include the version of the included plantuml.jar
+Note that the version numbers of the plantuml.lib plugin are a bit special, since they use the version of the included plantuml.jar
 
-## Planned for 1.1.25
+## [1.1.26](https://github.com/hallvard/plantuml/releases/tag/1.1.26)
+- The svg view can use a jmustache template (according to a preference) when generating its contents [issue #116](https://github.com/hallvard/plantuml/issues/116)
+- Updated to use PlantUML library version 1.2021.5 see [changes](https://plantuml.com/changes).
+- Support for the ELK layout engine, see [plantuml.com/changes](https://plantuml.com/changes).
+- Fix for [issue #132](https://github.com/hallvard/plantuml/issues/132)
+
+## [1.1.25](https://github.com/hallvard/plantuml/releases/tag/1.1.25)
+- Updated to use PlantUML library version 1.2021.3 (see [changes](https://plantuml.com/changes)).
+- Added new extension point that supports generating several alternative diagrams for the same content ([issue #109](https://github.com/hallvard/plantuml/issues/109)) and delays the computation of the diagram so it can run on a non-UI thread ([issue #82](https://github.com/hallvard/plantuml/issues/82)). Uses of old extension point should still work, but should be updated to use new one.
+- I needed to remove (for now) the feature that recomputes saved diagram images during builds, when their source have changed.
+- Experimental PlantUML SVG view that handles zooming better ([issue #116](https://github.com/hallvard/plantuml/issues/116))
+- Association is generated when type is Optional and for methods with a specific signature. (thanks to [dpolivaev](https://github.com/dpolivaev))
+- Changes generated diagrams to use `name : type` UML format for attributes instead of java style `type name` ([issue #115](https://github.com/hallvard/plantuml/issues/115))
+- Source features ([issue #104](https://github.com/hallvard/plantuml/issues/104))
 
 ## [1.1.24](https://github.com/hallvard/plantuml/releases/tag/1.1.24)
 - Support for diagrams in more text formats, including markdown ([issue #65](https://github.com/hallvard/plantuml/issues/65) and [issue #91](https://github.com/hallvard/plantuml/issues/91)).

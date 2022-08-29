@@ -1,24 +1,11 @@
 package net.sourceforge.plantuml.eclipse.views;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Map;
+import java.util.function.Supplier;
 
-import org.eclipse.core.resources.IFile;
-import org.eclipse.core.resources.ResourcesPlugin;
-import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.IStatus;
-import org.eclipse.core.runtime.Status;
-import org.eclipse.core.runtime.jobs.Job;
-import org.eclipse.jface.action.Action;
-import org.eclipse.jface.action.ActionContributionItem;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IContributionManager;
-import org.eclipse.jface.action.IMenuListener;
-import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.IToolBarManager;
-import org.eclipse.jface.action.MenuManager;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.KeyAdapter;
 import org.eclipse.swt.events.KeyEvent;
@@ -26,27 +13,26 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Listener;
+import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.TabFolder;
 import org.eclipse.swt.widgets.TabItem;
 
-import net.sourceforge.plantuml.eclipse.Activator;
 import net.sourceforge.plantuml.eclipse.imagecontrol.ILinkSupport;
 import net.sourceforge.plantuml.eclipse.imagecontrol.ImageControl;
 import net.sourceforge.plantuml.eclipse.imagecontrol.jface.MenuSupport;
 import net.sourceforge.plantuml.eclipse.imagecontrol.jface.actions.ZoomAction;
 import net.sourceforge.plantuml.eclipse.imagecontrol.jface.actions.ZoomFitAction;
 import net.sourceforge.plantuml.eclipse.imagecontrol.jface.actions.ZoomResetAction;
-import net.sourceforge.plantuml.eclipse.utils.Diagram;
-import net.sourceforge.plantuml.eclipse.utils.ILinkOpener;
 import net.sourceforge.plantuml.eclipse.utils.LinkData;
 import net.sourceforge.plantuml.eclipse.utils.PlantumlConstants;
-import net.sourceforge.plantuml.eclipse.utils.PlantumlUtil;
 import net.sourceforge.plantuml.eclipse.views.actions.CopyAction;
 import net.sourceforge.plantuml.eclipse.views.actions.CopyAsciiAction;
 import net.sourceforge.plantuml.eclipse.views.actions.CopySourceAction;
 import net.sourceforge.plantuml.eclipse.views.actions.ExportAction;
 import net.sourceforge.plantuml.eclipse.views.actions.PrintAction;
 import net.sourceforge.plantuml.eclipse.views.actions.SaveAction;
+import net.sourceforge.plantuml.util.DiagramData;
+import net.sourceforge.plantuml.util.DiagramImageData;
 
 /**
  *
@@ -67,22 +53,17 @@ import net.sourceforge.plantuml.eclipse.views.actions.SaveAction;
  * @author durif_c
  */
 
-public class PlantUmlView extends AbstractDiagramSourceView implements ILinkSupport {
+public class PlantUmlView extends AbstractPlantUmlView implements ILinkSupport {
 
-	private Composite composite;
 	private DiagramImageControl[] imageControls;
 	private TabFolder tabFolder = null;
 	private MenuSupport menuSupport;
 
 	@Override
-	public void createPartControl(final Composite parent) {
-		// Display of the view.
+	protected void createDiagramControl(final Composite parent) {
+		ensureImageControls(0);
 		menuSupport = new MenuSupport();
-		composite = parent;
-		createImageControls(0);
-		diagram = new Diagram();
-		addListeners();
-		super.createPartControl(parent);
+		addCanvasActions();
 	}
 
 	private final Listener mouseWheelListener = new Listener() {
@@ -123,7 +104,7 @@ public class PlantUmlView extends AbstractDiagramSourceView implements ILinkSupp
 		return imageControl;
 	}
 
-	private void createImageControls(final int count) {
+	private synchronized void ensureImageControls(final int count) {
 		if (imageControls != null && imageControls.length == count) {
 			return;
 		}
@@ -142,8 +123,8 @@ public class PlantUmlView extends AbstractDiagramSourceView implements ILinkSupp
 		} else {
 			imageControls = new DiagramImageControl[count];
 		}
-		// here imageControls exists, may contain disposed items and may be too short or
-		// long
+		// here imageControls exists, may contain disposed items and
+		// may be too short or long
 		if (imageControls.length != count) {
 			final DiagramImageControl[] newImageControls = new DiagramImageControl[count];
 			System.arraycopy(imageControls, 0, newImageControls, 0,
@@ -166,41 +147,17 @@ public class PlantUmlView extends AbstractDiagramSourceView implements ILinkSupp
 		}
 	}
 
-	/**
-	 * add listeners to the canvas
-	 */
-	private void addListeners() {
-		addCanvasActions();
-	}
-
 	private void addCanvasActions() {
+		final Supplier<DiagramData> diagramDataSupplier = () -> diagramData;
+		final Supplier<DiagramImageData> diagramImageDataSupplier = () -> getCurrentImageControl().getDiagramImageData();
 		final Display display = composite.getDisplay();
-		menuSupport.addMenuAction(new CopyAction(null) {
-			@Override
-			public ImageControl getControl() {
-				return getCurrentImageControl();
-			};
-		});
-		menuSupport.addMenuAction(new CopySourceAction(display, diagram));
-		menuSupport.addMenuAction(new CopyAsciiAction(display, diagram));
-		menuSupport.addMenuAction(new SaveAction(null, diagram) {
-			@Override
-			public ImageControl getControl() {
-				return getCurrentImageControl();
-			};
-		});
-		menuSupport.addMenuAction(new ExportAction(null, diagram) {
-			@Override
-			public ImageControl getControl() {
-				return getCurrentImageControl();
-			};
-		});
-		menuSupport.addMenuAction(new PrintAction(null) {
-			@Override
-			public ImageControl getControl() {
-				return getCurrentImageControl();
-			};
-		});
+		menuSupport.addMenuAction(new CopyAction(diagramImageDataSupplier, display));
+		menuSupport.addMenuAction(new CopySourceAction(diagramDataSupplier, display));
+		menuSupport.addMenuAction(new CopyAsciiAction(diagramImageDataSupplier, display));
+		final Shell shell = composite.getShell();
+		menuSupport.addMenuAction(new SaveAction(diagramImageDataSupplier, shell));
+		menuSupport.addMenuAction(new ExportAction(diagramImageDataSupplier, shell));
+		menuSupport.addMenuAction(new PrintAction(diagramImageDataSupplier, shell));
 	}
 
 	private IAction zoomInAction, zoomOutAction, fitCanvasAction, showOriginalAction;
@@ -219,71 +176,25 @@ public class PlantUmlView extends AbstractDiagramSourceView implements ILinkSupp
 	@Override
 	protected void makeActions() {
 		super.makeActions();
-		zoomInAction = new ZoomAction(null, ZOOMIN_RATE) {
-			@Override
-			public ImageControl getControl() {
-				return getCurrentImageControl();
-			};
-		};
+		final Supplier<ImageControl> imageControlSupplier = () -> getCurrentImageControl();
+		zoomInAction = new ZoomAction(imageControlSupplier, ZOOMIN_RATE);
 		zoomInAction.setToolTipText(PlantumlConstants.ZOOM_IN_BUTTON);
 
-		zoomOutAction = new ZoomAction(null, ZOOMOUT_RATE) {
-			@Override
-			public ImageControl getControl() {
-				return getCurrentImageControl();
-			};
-		};
+		zoomOutAction = new ZoomAction(imageControlSupplier, ZOOMOUT_RATE);
 		zoomOutAction.setToolTipText(PlantumlConstants.ZOOM_OUT_BUTTON);
 
-		fitCanvasAction = new ZoomFitAction(null) {
-			@Override
-			public ImageControl getControl() {
-				return getCurrentImageControl();
-			};
-		};
+		fitCanvasAction = new ZoomFitAction(imageControlSupplier);
 		fitCanvasAction.setToolTipText(PlantumlConstants.FIT_CANVAS_BUTTON);
 
-		showOriginalAction = new ZoomResetAction(null) {
-			@Override
-			public ImageControl getControl() {
-				return getCurrentImageControl();
-			};
-		};
+		showOriginalAction = new ZoomResetAction(imageControlSupplier);
 		showOriginalAction.setToolTipText(PlantumlConstants.SHOW_ORIGINAL_BUTTON);
 	}
 
 	@Override
 	protected void contributeToActionBars() {
+		super.contributeToActionBars();
 		final IToolBarManager toolBarManager = getViewSite().getActionBars().getToolBarManager();
 		addZoomActions(toolBarManager);
-		addViewActions(toolBarManager);
-
-		final IMenuManager menu = getViewSite().getActionBars().getMenuManager();
-		final MenuManager editorSelectionActionMenu = new MenuManager("Diagrams");
-		editorSelectionActionMenu.add(new Action() {}); // will be removed, needed for the submenu to actually show
-		editorSelectionActionMenu.setRemoveAllWhenShown(true);
-		editorSelectionActionMenu.addMenuListener(new IMenuListener() {
-			@Override
-			public void menuAboutToShow(final IMenuManager menu) {
-				for (final ActionContributionItem actionContributionItem : getEditorSelectionActions(menu)) {
-					menu.add(actionContributionItem);
-				}
-			}
-		});
-		menu.add(editorSelectionActionMenu);
-
-		final MenuManager editorStyleActionMenu = new MenuManager("Styles");
-		editorStyleActionMenu.add(new Action() {}); // will be removed, needed for the submenu to actually show
-		editorStyleActionMenu.setRemoveAllWhenShown(true);
-		editorStyleActionMenu.addMenuListener(new IMenuListener() {
-			@Override
-			public void menuAboutToShow(final IMenuManager menu) {
-				for (final ActionContributionItem actionContributionItem : getEditorDiagramStyleActions(menu)) {
-					menu.add(actionContributionItem);
-				}
-			}
-		});
-		menu.add(editorStyleActionMenu);
 	}
 
 	protected void addZoomActions(final IContributionManager toolBarManager) {
@@ -301,89 +212,42 @@ public class PlantUmlView extends AbstractDiagramSourceView implements ILinkSupp
 
 	//
 
-	private Diagram diagram;
-
-	private DiagramData lastDiagramData = null;
-
 	@Override
-	public String getDiagramText() {
-		return diagram != null ? diagram.getTextDiagram() : null;
-	}
-
-	private static class DiagramData {
-		String diagramText;
-		IPath original;
-		Map<String, Object> markerAttributes;
-	}
-
-	@Override
-	protected void updateDiagramText(final String textDiagram, final IPath original, final Map<String, Object> markerAttributes) {
-		if (textDiagram != null && (lastDiagramData == null || (! textDiagram.equals(lastDiagramData.diagramText)))) {
-			if (isVisible()) {
-				lastDiagramData = new DiagramData();
-				lastDiagramData.diagramText = textDiagram;
-				lastDiagramData.original = original;
-				lastDiagramData.markerAttributes = markerAttributes;
-				updateDiagram(lastDiagramData);
+	protected void updateDiagram(final DiagramData diagramData, final IProgressMonitor monitor) {
+		// load all images before updating controls
+		final DiagramImageData[] diagramImageDatas = new DiagramImageData[diagramData.getImageCount()];
+		for (int imageNum = 0; imageNum < diagramImageDatas.length; imageNum++) {
+			if (monitor != null && monitor.isCanceled()) {
+				return;
 			}
+			final DiagramImageData diagramImageData = new DiagramImageData(diagramData, imageNum, null);
+			diagramImageData.getImage();
+			diagramImageDatas[imageNum] = diagramImageData;
 		}
-	}
-
-	@Override
-	public void setVisible(final boolean visible) {
-		super.setVisible(visible);
-		if (visible && lastDiagramData != null) {
-			updateDiagram(lastDiagramData);
+		if (monitor != null && monitor.isCanceled()) {
+			return;
 		}
-	}
-
-	private void updateDiagram(final DiagramData diagramData) {
-		diagram.setTextDiagram(diagramData.diagramText);
-		createImageControls(diagram.getImageCount());
-		final Job job = new Job("Generate diagram") {
-			@Override
-			protected IStatus run(final IProgressMonitor monitor) {
-				for (int i = 0; i < imageControls.length; i++) {
-					if (imageControls.length > i && imageControls[i] != null && (!imageControls[i].isDisposed())) {
-						imageControls[i].updateDiagramImage(diagramData.original, diagram, i);
+		setDiagramViewStatus(ViewStatus.DIAGRAM_VIEW_DATA, diagramImageDatas);
+		asyncExec(() -> {
+			// check if the view still matches the model
+			if (shouldUpdateView(diagramData)) {
+				ensureImageControls(diagramImageDatas.length);
+				for (int imageNum = 0; imageNum < imageControls.length; imageNum++) {
+					if (imageControls[imageNum] != null && (! imageControls[imageNum].isDisposed())) {
+						imageControls[imageNum].updateDiagramImage(diagramImageDatas[imageNum]);
 					}
 				}
-				if (! composite.isDisposed()) {
-					composite.getDisplay().asyncExec(new Runnable() {
-						@Override
-						public void run() {
-							if (!composite.isDisposed()) {
-								composite.layout();
-							}
-						}
-					});
-				}
-				if (diagramData.original != null) {
-					final IFile file = ResourcesPlugin.getWorkspace().getRoot().getFile(diagramData.original);
-					if (file != null && file.exists()) {
-						PlantumlUtil.updateMarker(file, diagramData.diagramText, null, true, diagramData.markerAttributes);
-					}
-				}
-				return Status.OK_STATUS;
+				setDiagramViewStatus(ViewStatus.DIAGRAM_VIEW, diagramImageDatas);
 			}
-		};
-		job.schedule();
-	}
-
-	private Collection<ILinkOpener> linkOpeners = null;
-
-	private Collection<ILinkOpener> getLinkOpeners() {
-		if (linkOpeners == null) {
-			linkOpeners = Arrays.asList(Activator.getDefault().getLinkOpeners());
-		}
-		return linkOpeners;
+		});
+		asyncExec(layoutComposite);
 	}
 
 	@Override
 	public Object getLink(final int x, final int y) {
 		final DiagramImageControl imageControl = getCurrentImageControl();
 		if (imageControl != null) {
-			for (final LinkData linkData : imageControl.getLinks()) {
+			for (final LinkData linkData : imageControl.getDiagramImageData().getLinks()) {
 				if (linkData.rect != null && linkData.rect.contains(x, y)) {
 					return linkData.title != null ? linkData.title : linkData.href;
 				}
@@ -396,33 +260,14 @@ public class PlantUmlView extends AbstractDiagramSourceView implements ILinkSupp
 	public void openLink(final Object href) {
 		final DiagramImageControl imageControl = getCurrentImageControl();
 		if (imageControl != null) {
-			for (final LinkData linkData : getCurrentImageControl().getLinks()) {
+			for (final LinkData linkData : imageControl.getDiagramImageData().getLinks()) {
 				// don't use equals, we want the same linkData instances as above
 				if (linkData.title == href || linkData.href == href) {
-					final ILinkOpener linkOpener = findBestLinkOpener(linkData, ILinkOpener.DEFAULT_SUPPORT);
-					if (linkOpener != null) {
-						linkOpener.openLink(linkData);
+					if (openLink(linkData)) {
 						return;
 					}
 				}
 			}
 		}
-	}
-
-	private ILinkOpener findBestLinkOpener(final LinkData link, final int minSupport) {
-		int bestSupport = ILinkOpener.NO_SUPPORT;
-		ILinkOpener best = null;
-		for (final ILinkOpener linkOpener : getLinkOpeners()) {
-			int support = ILinkOpener.NO_SUPPORT;
-			try {
-				support = linkOpener.supportsLink(link);
-			} catch (final Exception e) {
-			}
-			if (support >= bestSupport) {
-				bestSupport = support;
-				best = linkOpener;
-			}
-		}
-		return (bestSupport >= minSupport ? best : null);
 	}
 }
