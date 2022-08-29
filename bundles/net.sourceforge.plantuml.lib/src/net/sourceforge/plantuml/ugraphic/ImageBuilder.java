@@ -404,7 +404,7 @@ public class ImageBuilder {
 			double dy, double scaleFactor, Pragma pragma) {
 		FileFormatOption.IGraphicsFactory factory = option.getGraphicsFactory();
 		if (factory instanceof IUGraphicFactory) {
-			return ((IUGraphicFactory) factory).createUGraphic(colorMapper, scaleFactor, dim);
+			return ((IUGraphicFactory) factory).createUGraphic(backcolor, colorMapper, scaleFactor, dim);
 		}
 
 		switch (option.getFileFormat()) {

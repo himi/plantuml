@@ -77,23 +77,23 @@ public final class FileFormatOption implements Serializable {
 	
 	@HaxeIgnored
 	public FileFormatOption(FileFormat fileFormat, IGraphicsFactory graphicsDriver) {
-		this(fileFormat);
-        this.graphicsFactory = graphicsDriver;
+		this(graphicsDriver, fileFormat, true, false, null, false, null, TikzFontDistortion.getDefault(), 1.0, null, null, ThemeStyle.LIGHT_REGULAR);
 	}
 
 	@HaxeIgnored
 	public FileFormatOption(FileFormat fileFormat) {
-		this(fileFormat, true, false, null, false, null, TikzFontDistortion.getDefault(), 1.0, null, null, ThemeStyle.LIGHT_REGULAR);
+		this(null, fileFormat, true, false, null, false, null, TikzFontDistortion.getDefault(), 1.0, null, null, ThemeStyle.LIGHT_REGULAR);
 	}
 
 	@HaxeIgnored
 	public FileFormatOption(FileFormat fileFormat, boolean withMetadata) {
-		this(fileFormat, withMetadata, false, null, false, null, TikzFontDistortion.getDefault(), 1.0, null, null, ThemeStyle.LIGHT_REGULAR);
+		this(null, fileFormat, withMetadata, false, null, false, null, TikzFontDistortion.getDefault(), 1.0, null, null, ThemeStyle.LIGHT_REGULAR);
 	}
 
-	private FileFormatOption(FileFormat fileFormat, boolean withMetadata, boolean useRedForError, String svgLinkTarget,
+	private FileFormatOption(IGraphicsFactory igf, FileFormat fileFormat, boolean withMetadata, boolean useRedForError, String svgLinkTarget,
 			boolean debugsvek, String hoverColor, TikzFontDistortion tikzFontDistortion, double scale,
 			String preserveAspectRatio, String watermark, ThemeStyle style) {
+		this.graphicsFactory = igf;
 		this.hoverColor = hoverColor;
 		this.watermark = watermark;
 		this.fileFormat = fileFormat;
@@ -124,42 +124,42 @@ public final class FileFormatOption implements Serializable {
 	}
 
 	public FileFormatOption withUseRedForError() {
-		return new FileFormatOption(fileFormat, withMetadata, true, svgLinkTarget, debugsvek, hoverColor,
+		return new FileFormatOption(graphicsFactory, fileFormat, withMetadata, true, svgLinkTarget, debugsvek, hoverColor,
 				tikzFontDistortion, scale, preserveAspectRatio, watermark, style);
 	}
 
 	public FileFormatOption withTikzFontDistortion(TikzFontDistortion tikzFontDistortion) {
-		return new FileFormatOption(fileFormat, withMetadata, true, svgLinkTarget, debugsvek, hoverColor,
+		return new FileFormatOption(graphicsFactory, fileFormat, withMetadata, true, svgLinkTarget, debugsvek, hoverColor,
 				tikzFontDistortion, scale, preserveAspectRatio, watermark, style);
 	}
 
 	public FileFormatOption withSvgLinkTarget(String svgLinkTarget) {
-		return new FileFormatOption(fileFormat, withMetadata, useRedForError, svgLinkTarget, debugsvek, hoverColor,
+		return new FileFormatOption(graphicsFactory, fileFormat, withMetadata, useRedForError, svgLinkTarget, debugsvek, hoverColor,
 				tikzFontDistortion, scale, preserveAspectRatio, watermark, style);
 	}
 
 	public FileFormatOption withPreserveAspectRatio(String preserveAspectRatio) {
-		return new FileFormatOption(fileFormat, withMetadata, useRedForError, svgLinkTarget, debugsvek, hoverColor,
+		return new FileFormatOption(graphicsFactory, fileFormat, withMetadata, useRedForError, svgLinkTarget, debugsvek, hoverColor,
 				tikzFontDistortion, scale, preserveAspectRatio, watermark, style);
 	}
 
 	public FileFormatOption withHoverColor(String hoverColor) {
-		return new FileFormatOption(fileFormat, withMetadata, useRedForError, svgLinkTarget, debugsvek, hoverColor,
+		return new FileFormatOption(graphicsFactory, fileFormat, withMetadata, useRedForError, svgLinkTarget, debugsvek, hoverColor,
 				tikzFontDistortion, scale, preserveAspectRatio, watermark, style);
 	}
 
 	public FileFormatOption withScale(double scale) {
-		return new FileFormatOption(fileFormat, withMetadata, useRedForError, svgLinkTarget, debugsvek, hoverColor,
+		return new FileFormatOption(graphicsFactory, fileFormat, withMetadata, useRedForError, svgLinkTarget, debugsvek, hoverColor,
 				tikzFontDistortion, scale, preserveAspectRatio, watermark, style);
 	}
 
 	public FileFormatOption withWartermark(String watermark) {
-		return new FileFormatOption(fileFormat, withMetadata, useRedForError, svgLinkTarget, debugsvek, hoverColor,
+		return new FileFormatOption(graphicsFactory, fileFormat, withMetadata, useRedForError, svgLinkTarget, debugsvek, hoverColor,
 				tikzFontDistortion, scale, preserveAspectRatio, watermark, style);
 	}
 
 	public FileFormatOption withStyle(ThemeStyle style) {
-		return new FileFormatOption(fileFormat, withMetadata, useRedForError, svgLinkTarget, debugsvek, hoverColor,
+		return new FileFormatOption(graphicsFactory, fileFormat, withMetadata, useRedForError, svgLinkTarget, debugsvek, hoverColor,
 				tikzFontDistortion, scale, preserveAspectRatio, watermark, style);
 	}
 
