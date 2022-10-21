@@ -72,6 +72,10 @@ public class UHorizontalLine implements UShape {
 		return style == '=';
 	}
 
+    public boolean hasLine() {
+        return style != '#';
+    }
+
 	// static public UHorizontalLine infinite(UStroke stroke) {
 	// return new UHorizontalLine(0, 0, null, false, stroke);
 	// }
@@ -135,6 +139,7 @@ public class UHorizontalLine implements UShape {
 	}
 
 	private void drawHLine(Stencil stencil, double y, final UGraphic ug) {
+        if (!hasLine()) return;
 		drawSimpleHline(ug, stencil, y);
 		if (style == '=')
 			drawSimpleHline(ug, stencil, y + 2);

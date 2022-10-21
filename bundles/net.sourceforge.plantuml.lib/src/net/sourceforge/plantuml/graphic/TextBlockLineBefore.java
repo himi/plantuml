@@ -78,8 +78,9 @@ public class TextBlockLineBefore extends AbstractTextBlock implements TextBlock,
 
 	public void drawU(UGraphic ug) {
 		final HColor color = ug.getParam().getColor();
-		if (title == null)
+		if (title == null && separator != '#') { 
 			UHorizontalLine.infinite(defaultThickness, 1, 1, separator).drawMe(ug);
+		}
 
 		textBlock.drawU(ug);
 		if (color == null)
@@ -87,8 +88,9 @@ public class TextBlockLineBefore extends AbstractTextBlock implements TextBlock,
 		else
 			ug = ug.apply(color);
 
-		if (title != null)
+		if (title != null) {
 			UHorizontalLine.infinite(defaultThickness, 1, 1, title, separator).drawMe(ug);
+		}
 
 	}
 

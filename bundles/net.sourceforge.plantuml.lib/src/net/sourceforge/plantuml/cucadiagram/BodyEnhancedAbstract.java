@@ -75,6 +75,9 @@ public abstract class BodyEnhancedAbstract extends AbstractTextBlock implements 
 		if (s.startsWith("__") && s.endsWith("__"))
 			return true;
 
+		if (s.startsWith("##") && s.endsWith("##"))  // Just centering. No separator line.
+			return true;
+
 		return false;
 	}
 
@@ -107,9 +110,22 @@ public abstract class BodyEnhancedAbstract extends AbstractTextBlock implements 
 			return new TextBlockLineBefore(getDefaultThickness(), TextBlockUtils.withMargin(b, marginX, 4), separator);
 
 		final Dimension2D dimTitle = title.calculateDimension(stringBounder);
+
+		double marginY;
+		if (separator == '#') {
+			marginY = dimTitle.getHeight() / 2.5;
+		} else {
+			marginY = dimTitle.getHeight() / 2;
+		}
+
 		final TextBlock raw = new TextBlockLineBefore(getDefaultThickness(),
-				TextBlockUtils.withMargin(b, marginX, 6, dimTitle.getHeight() / 2, 4), separator, title);
-		return TextBlockUtils.withMargin(raw, 0, 0, dimTitle.getHeight() / 2, 0);
+				TextBlockUtils.withMargin(b, marginX, 6, marginY, 4), separator, title);
+
+        if (separator == '#') {
+            return raw;
+        } else {
+            return TextBlockUtils.withMargin(raw, 0, 0, marginY, 0);
+        }
 	}
 
 	final protected double getDefaultThickness() {
