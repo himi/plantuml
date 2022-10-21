@@ -118,10 +118,8 @@ public class EntityImageRec extends AbstractEntityImage {
         }
 
         if (backColor == null) {
-            backColor = SkinParamUtils.getColor(skinParam, getStereo(), ColorParam.classBackground);
-            if (backColor == null) {
-                backColor = getEntity().getColors().getColor(ColorType.BACK);
-            }
+			backColor = getStyle().value(PName.BackGroundColor).asColor(getSkinParam().getThemeStyle(),
+                                                                        getSkinParam().getIHtmlColorSet());
         }
         this.backColor = backColor;
 
@@ -197,17 +195,18 @@ public class EntityImageRec extends AbstractEntityImage {
 
 		HColor headerBackcolor = getEntity().getColors().getColor(ColorType.HEADER);
 		if (headerBackcolor == null) {
-            headerBackcolor = SkinParamUtils.getColor(getSkinParam(), getStereo(), ColorParam.recHeaderBackground);
+			headerBackcolor = getStyle().value(PName.BackGroundColor)
+                .asColor(getSkinParam().getThemeStyle(), getSkinParam().getIHtmlColorSet());
 		}
 
 		final UStroke stroke = getStroke();
 		UGraphic ugHeader = ug;
 
+
 		final Shadowable rect = new URectangle(widthTotal, heightTotal).rounded(roundCorner)
             .withCommentAndCodeLine(getEntity().getCodeGetName(), getEntity().getCodeLine());
-		if (getSkinParam().shadowing(getEntity().getStereotype())) {
-			rect.setDeltaShadow(4);
-		}
+		double shadow = getStyle().value(PName.Shadowing).asDouble();
+        rect.setDeltaShadow(shadow);
 
         boolean headerLine = true;
 		if (roundCorner == 0 && headerBackcolor != null && headerBackcolor.equals(backColor) == false) {
