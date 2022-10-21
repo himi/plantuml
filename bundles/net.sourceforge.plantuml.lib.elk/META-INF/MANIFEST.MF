@@ -6,3 +6,5 @@ Bundle-Version: 0.7.1
 Fragment-Host: net.sourceforge.plantuml.lib
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ClassPath: lib/elk-full.jar
+Export-Package: org.eclipse.elk.core
+Automatic-Module-Name: net.sourceforge.plantuml.lib.elk
