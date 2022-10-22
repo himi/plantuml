@@ -628,26 +628,30 @@ public abstract class AbstractDiagramSourceView extends ViewPart {
         return sb.toString();
     }
 
-    protected String ensureDiagram(String diagramText) {
+    private String insertAdditional(String diagramText) {
         String additional = getAdditionalText();
-		if (diagramText.startsWith("@")) {
-            if (additional.length() > 0) {
-                int pos = diagramText.indexOf('\n');
-                if (pos < 0) {
-                    throw new IllegalArgumentException("No @enduml in diagram text:" + diagramText);
-                }
-                return diagramText.substring(0, pos) + additional + diagramText.substring(pos + 1);
-            } else {
-                return diagramText;
-            }
+        if (additional.length() == 0) return diagramText;
+        int pos = diagramText.indexOf("skin ");
+        if (pos < 0) {
+            pos = 0;
+        }
+        pos = diagramText.indexOf('\n', pos);
+        if (pos < 0) {
+            pos = 0;
+        }
+        if (pos == 0) {
+            return additional + diagramText;
         } else {
-            String head;
-            if (additional.length() > 0) {
-                head = PlantumlConstants.START_UML + "\n" + additional;
-            } else {
-                head = PlantumlConstants.START_UML + "\n";
-            }
-            return head + diagramText + "\n" + PlantumlConstants.END_UML;
+            return diagramText.substring(0, pos) + additional + diagramText.substring(pos + 1);
+        }
+    }
+
+    protected String ensureDiagram(String diagramText) {
+        diagramText = insertAdditional(diagramText);
+		if (diagramText.startsWith("@")) {
+            return diagramText;
+        } else {
+            return PlantumlConstants.START_UML + "\n" + diagramText + "\n" + PlantumlConstants.END_UML;
         }
     }
 }
