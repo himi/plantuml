@@ -1,5 +1,5 @@
 root {
-  --common-background: #f1f1f1;
+  --common-background: #ffffff;
   --note-background: #FEFFDD;
   --grey-blue: #e2e2f0;
 
@@ -14,7 +14,7 @@ root {
   DiagonalCorner 0
   LineThickness 1.0
   LineColor #181818
-  BackGroundColor white
+  BackGroundColor: var(--common-background);
   Shadowing: 0.0;
 }
 
@@ -72,8 +72,6 @@ stereotype {
   FontStyle italic
 }
 
-
-
 element {
   Shadowing 0.0
   title {
@@ -99,67 +97,90 @@ group {
 }
 
 sequenceDiagram {
-	group {
-	  LineColor black
-	  LineThickness 1.5
-	  FontSize 11
-	  FontStyle bold
-	}
-	
-	groupHeader {
-	  LineThickness 1.5
-	  BackGroundColor #e
-	  LineColor black
-	  FontSize 13
-	  FontStyle bold
-	}
-	
-	lifeLine {
-	  BackGroundColor white
-	  LineStyle 5
-	}
+  group {
+    LineColor black
+    LineThickness 1.5
+    FontSize 11
+    FontStyle bold
+  }
 
-	reference {
-	  FontSize 12
-	  LineColor black
-	  BackGroundColor transparent
-	  LineThickness 1.5
-	  HorizontalAlignment center
-	}
+  groupHeader {
+    LineThickness 1.5
+    BackGroundColor #e
+    LineColor black
+    FontSize 13
+    FontStyle bold
+  }
 	
-	referenceHeader {
-	  LineColor black
-	  BackGroundColor #e
-	  FontColor black
-	  FontSize 13
-	  FontStyle bold
-	  LineThickness 2.0
-	}
+  lifeLine {
+    BackGroundColor white
+    LineStyle 5
+  }
+
+  reference {
+    FontSize 12
+    LineColor black
+    BackGroundColor transparent
+    LineThickness 1.5
+    HorizontalAlignment center
+  }
+
+  referenceHeader {
+    LineColor black
+    BackGroundColor #e
+    FontColor black
+    FontSize 13
+    FontStyle bold
+    LineThickness 2.0
+  }
 	
-	box {
-	  BackGroundColor #d
+  box {
+    BackGroundColor #d
 	
-	  FontSize 13
-	  FontStyle bold
-	}
+    FontSize 13
+    FontStyle bold
+  }
 	
-	separator {
-	  LineColor black
-	  LineThickness 2.0
-	  BackGroundColor #e
-	  
-	  FontSize 13
-	  FontStyle bold
-	}
-	participant {
-	  RoundCorner 0  
-          UsageRoundCorner 15
-	}
+  separator {
+    LineColor black
+    LineThickness 2.0
+    BackGroundColor #e
+
+    FontSize 13
+    FontStyle bold
+  }
+  participant {
+    RoundCorner 0  
+    UsageRoundCorner 15
+  }
 	
-	participant,actor,boundary,control,entity,queue,database,collections {
-	  BackgroundColor: var(--grey-blue);
-	  HorizontalAlignment center
-	}
+  participant,actor,boundary,control,entity,queue,database,collections {
+    BackgroundColor: var(--grey-blue);
+    HorizontalAlignment center
+  }
+}
+
+visibilityIcon {
+  public {
+    LineColor #038048
+    BackgroundColor #84BE84
+  }
+  private {
+    LineColor #C82930
+    BackgroundColor #F24D5C
+  }
+  protected {
+    LineColor #B38D22
+    BackgroundColor #FFFF44
+  }
+  package {
+    LineColor #1963A0
+    BackgroundColor #4177AF
+  }
+  IEMandatory {
+    LineColor black
+    BackgroundColor black
+  }
 }
 
 stateDiagram {
@@ -232,88 +253,88 @@ wbsDiagram {
 }
 
 activityDiagram {
-	activity {
-	    Padding 10
-	    FontSize 12
-	    RoundCorner 25
-	}
-	partition {
-	    LineColor black
-	    BackgroundColor none
-	    LineThickness 1.5
-	}
-	diamond {
-	    FontSize 11
-	}
-	arrow {
-	    FontSize 11
-	    LineThickness 1
-	}
-	circle {
-	    start {
-		    LineColor #2
-		    BackgroundColor #2
-	    }
-	    stop {
-		    LineColor #2
-		    BackgroundColor transparent
-	    }
-	    end {
-		    LineColor #2
-		    BackgroundColor transparent
-	    }
-	}
-	activityBar {
-	  BackgroundColor #5
-	}
+  activity {
+    Padding 10
+    FontSize 12
+    RoundCorner 25
+  }
+  partition {
+    LineColor black
+    BackgroundColor none
+    LineThickness 1.5
+  }
+  diamond {
+    FontSize 11
+  }
+  arrow {
+    FontSize 11
+    LineThickness 1
+  }
+  circle {
+    start {
+      LineColor #2
+      BackgroundColor #2
+    }
+    stop {
+      LineColor #2
+      BackgroundColor transparent
+    }
+    end {
+      LineColor #2
+      BackgroundColor transparent
+    }
+  }
+  activityBar {
+    BackgroundColor #5
+  }
 }
 
 
 task {
-    FontSize 11
+  FontSize 11
 }
 
 milestone {
-    FontSize 11
-	BackGroundColor black
-	LineColor black
+  FontSize 11
+  BackGroundColor black
+  LineColor black
 }
 
 ganttDiagram {
-	arrow {
-	  LineThickness 1.5
-	}
-	note {
-	  FontSize 9
-	}
-	separator {
-	  FontSize 11
-	  FontStyle plain
-	  BackGroundColor transparent
-	  Margin 5
-	  Padding 5
-	}
-	timeline {
-	    BackgroundColor transparent
-	    LineColor #C0C0C0
-	}
-	closed {
-        BackGroundColor #F1E5E5
-        FontColor #989898
-    }
-	task {
-        BackGroundColor: var(--grey-blue);
-		RoundCorner 0
-        Margin 2 2 2 2
-        Padding 0
-	}
-	undone {
-        BackGroundColor white
-	}
-	milestone {
-        Margin 2
-        Padding 3
-	}
+  arrow {
+    LineThickness 1.5
+  }
+  note {
+    FontSize 9
+  }
+  separator {
+    FontSize 11
+    FontStyle plain
+    BackGroundColor transparent
+    Margin 5
+    Padding 5
+  }
+  timeline {
+    BackgroundColor transparent
+    LineColor #C0C0C0
+  }
+  closed {
+    BackGroundColor #F1E5E5
+    FontColor #989898
+  }
+  task {
+    BackGroundColor: var(--grey-blue);
+    RoundCorner 0
+    Margin 2 2 2 2
+    Padding 0
+  }
+  undone {
+    BackGroundColor white
+  }
+  milestone {
+    Margin 2
+    Padding 3
+  }
 }
 
 
@@ -330,278 +351,87 @@ yamlDiagram,jsonDiagram {
   }
   node {
     LineThickness 1.5
-  	RoundCorner 10
-  	separator {
+    RoundCorner 10
+    separator {
       LineThickness 1
-  	}
-  	header {
-  	  FontStyle bold
-  	}
+    }
+    header {
+      FontStyle bold
+    }
     highlight {
-	  BackGroundColor #ccff02
+      BackGroundColor #ccff02
     }
   }
 }
 
 
 timingDiagram {
-	LineColor #3
-	FontColor #3
-	FontStyle bold
+  LineColor #3
+  FontColor #3
+  FontStyle bold
+  LineThickness 0.5
+  timeline {
+    FontStyle plain
+    FontSize 11
+    LineThickness 2
+  }
+  note {
     LineThickness 0.5
-    timeline {
-	  FontStyle plain
-	  FontSize 11
-      LineThickness 2
-    }
-    note {
-      LineThickness 0.5
-    }
-	arrow {
-	    LineColor darkblue
-	    LineThickness 1.5
-	}
-	constraintArrow {
-	    FontSize 12
-		FontStyle plain
-	    FontColor darkred
-	    LineColor darkred
-	    LineThickness 1.5
-	}
-	clock {
-	p  LineColor darkgreen
-      LineThickness 1.5
-	}
-	concise {
-	  FontSize 12
-	  LineColor darkgreen
-	  BackgroundColor: var(--grey-blue);
-      LineThickness 1.5
-	}
-	robust {
-	  FontStyle plain
-	  FontSize 12
-	  LineColor darkgreen
-      LineThickness 2
-	  BackgroundColor: var(--grey-blue);
-	}
-	binary {
-	  FontStyle plain
-	  FontSize 12
-	  LineColor darkgreen
-      LineThickness 2
-	}
-	highlight {
-	  BackgroundColor #e
-	  LineThickness 2
-	  LineStyle 4;4
-	}
+  }
+  arrow {
+    LineColor darkblue
+    LineThickness 1.5
+  }
+  constraintArrow {
+    FontSize 12
+    FontStyle plain
+    FontColor darkred
+    LineColor darkred
+    LineThickness 1.5
+  }
+  clock {
+    LineColor darkgreen
+    LineThickness 1.5
+  }
+  concise {
+    FontSize 12
+    LineColor darkgreen
+    BackgroundColor: var(--grey-blue);
+    LineThickness 1.5
+  }
+  robust {
+    FontStyle plain
+    FontSize 12
+    LineColor darkgreen
+    LineThickness 2
+    BackgroundColor: var(--grey-blue);
+  }
+  binary {
+    FontStyle plain
+    FontSize 12
+    LineColor darkgreen
+    LineThickness 2
+  }
+  highlight {
+    BackgroundColor #e
+    LineThickness 2
+    LineStyle 4;4
+  }
 }
 
 nwdiagDiagram {
-	network {
-	    BackgroundColor: var(--grey-blue);
-		FontSize 12
-	}
-	server {
-		FontSize 12
-	}
-	group {
-		FontSize 12
-		BackGroundColor #e7e7e7
-	}
-	arrow {
-		FontSize 11
-	}
-}
-
-
-@media (prefers-color-scheme:dark) {
-root {
-  HyperLinkColor blue
-  FontColor white
-  LineColor #e7e7e7
-  BackGroundColor #070707
-}
-
-document {
-  BackGroundColor black
-  header {
-    FontColor #7
+  network {
+    BackgroundColor: var(--grey-blue);
+    FontSize 12
   }
-  footer {
-    FontColor #7
+  server {
+    FontSize 12
   }
-  legend {
-    LineColor white
-    BackGroundColor #2
-  }
-  frame {
-    LineColor white
-  }
-}
-
-group {
-  package {
-    LineColor white
-  }
-  folder {
-    LineColor white
-  }
-}
-
-sequenceDiagram {
   group {
-    LineColor white
+    FontSize 12
+    BackGroundColor #e7e7e7
   }
-
-  groupHeader {
-    BackGroundColor #5
-    LineColor white
-  }
-
-  lifeLine {
-    BackGroundColor black
-  }
-  reference {
-    LineColor #d
-  }
-	
-  referenceHeader {
-    LineColor #d
-    FontColor white
-    BackGroundColor #4
-  }
-
-  box {
-    BackGroundColor #2
-  }
-	
-  separator {
-    LineColor white
-    BackGroundColor #1
-  }
-	
-}
-
-spot {
-  spotAnnotation {
-    BackgroundColor #4A0000
-  }
-  spotAbstractClass {
-    BackgroundColor #2A5D60
-  }
-  spotClass {
-    BackgroundColor #2E5233
-  }
-  spotInterface {
-    BackgroundColor #352866
-  }
-  spotEnum {
-    BackgroundColor #852D19
-  }
-  spotEntity {
-    BackgroundColor #2E5233
-  }
-  spotException {
-	BackgroundColor #7D0000
+  arrow {
+    FontSize 11
   }
 }
-
-
-swimlane {
-  LineColor white
-}
-
-note {
-  BackGroundColor #3
-}
-
-
-activityDiagram {
-	partition {
-	    LineColor white
-	}
-	circle {
-	    start {
-		    LineColor #d
-		    BackgroundColor #d
-	    }
-	    stop {
-		    LineColor #d
-		    BackgroundColor transparent
-	    }
-	    end {
-		    LineColor #d
-		    BackgroundColor transparent
-	    }
-	}
-	activityBar {
-	  BackgroundColor #a
-	}
-}
-
-
-milestone {
-	BackGroundColor white
-	LineColor white
-}
-
-timingDiagram {
-	LineColor #d
-	FontColor #d
-	arrow {
-	    LineColor lightblue
-	}
-	constraintArrow {
-	    LineColor tomato
-	    FontColor tomato
-	}
-	clock {
-	  LineColor lightgreen
-	}
-	concise {
-	  LineColor lightgreen
-	  BackgroundColor #6
-	}
-	robust {
-	  LineColor lightgreen
-	  BackgroundColor #3
-	}
-	highlight {
-	  BackgroundColor #1
-	}
-}
-
-
-
-ganttDiagram {
-  timeline {
-    LineColor #3f3f3f
-  }
-  closed {
-    BackGroundColor #1f1f1f
-    FontColor #676767
-  }
-  undone {
-    BackGroundColor black
-  }
-}
-
-
-yamlDiagram,jsonDiagram {
-  FontColor white
-  LineColor white
-  node {
-    highlight {
-	  BackGroundColor #ccff02
-    }
-  }
-
-  nwdiagDiagram {
-    group {
-      BackGroundColor #2
-    }
-  }
-}
-
