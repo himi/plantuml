@@ -1,19 +1,17 @@
 <?xml version="1.0"?>
 <project name="project">
 
-  <target name="getMajorMinorVersion">
-    <script language="javascript">
+  <scriptdef name="getMajorMinorVersion"
+             language="javascript"
+             classpath="${plugin_classpath}">
       <![CDATA[
-
       // getting the value
       buildnumber = project.getProperty("unqualifiedVersion");
       index = buildnumber.lastIndexOf(".");
       counter = buildnumber.substring(0, index);
       project.setProperty("majorMinorVersion",counter);
-
       ]]>
-    </script>
-  </target>
+  </scriptdef>
 
   <target name="test_getMajorMinor" depends="getMajorMinorVersion">
     <echo message="majorMinorVersion: ${majorMinorVersion}" />
