@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <project name="project">
 
-  <scriptdef name="getMajorMinorVersion"
+  <scriptdef name="getMajorMinorVersionScript"
              language="javascript"
              classpath="${plugin_classpath}">
       <![CDATA[
@@ -12,6 +12,10 @@
       project.setProperty("majorMinorVersion",counter);
       ]]>
   </scriptdef>
+
+  <target name="getMajorMinorVersion">
+    <getMajorMinorVersionScript/>
+  </target>
 
   <target name="test_getMajorMinor" depends="getMajorMinorVersion">
     <echo message="majorMinorVersion: ${majorMinorVersion}" />

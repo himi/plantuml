@@ -27,7 +27,7 @@
 
   <property name="local.p2.repository" value="target/repository" />
 
-  <scriptdef name="getMajorMinorVersion"
+  <scriptdef name="getMajorMinorVersionScript"
              language="javascript"
              classpath="${plugin_classpath}">
       <![CDATA[
@@ -38,6 +38,10 @@
       project.setProperty("majorMinorVersion",counter);
       ]]>
   </scriptdef>
+
+  <target name="getMajorMinorVersion">
+    <getMajorMinorVersionScript/>
+  </target>
 
   <!-- Take from the remote URL the possible existing metadata -->
   <target name="get-composite-metadata" depends="getMajorMinorVersion" >
