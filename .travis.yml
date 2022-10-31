@@ -8,7 +8,7 @@ env:
     - MAVEN_OPTS=-Dhttps.protocols=TLSv1.2
 language: java
 jdk:
-  - openjdk11
+  - oraclejdk11
 cache:
   directories:
     - $HOME/.m2
