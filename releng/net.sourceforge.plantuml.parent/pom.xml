@@ -8,8 +8,8 @@
 	<name>net.sourceforge.plantuml maven parent project</name>
 
 	<properties>
-		<tycho-maven-plugin-version>2.7.5</tycho-maven-plugin-version>
-                <tycho-version>2.7.5</tycho-version>
+		<tycho-maven-plugin-version>4.0.7</tycho-maven-plugin-version>
+                <tycho-version>4.0.7</tycho-version>
 		<!-- <xtextVersion>2.9.1</xtextVersion> <xtend-maven-plugin-version>2.9.1</xtend-maven-plugin-version> -->
 		<skip-ui-tests>true</skip-ui-tests>
 	</properties>
@@ -117,28 +117,6 @@
 				<extensions>true</extensions>
 			</plugin>
 			<plugin>
-				<groupId>org.eclipse.tycho.extras</groupId>
-				<artifactId>tycho-source-feature-plugin</artifactId>
-				<version>${tycho-version}</version>
-				<executions>
-					<execution>
-						<id>source-feature</id>
-						<phase>package</phase>
-						<goals>
-							<goal>source-feature</goal>
-						</goals>
-					</execution>
-				</executions>
-				<configuration>
-					<excludes>
-						<!-- provide plug-ins not containing any source code -->
-						<plugin id="net.sourceforge.plantuml.lib" />
-						<plugin id="net.sourceforge.plantuml.lib.elk" />
-						<plugin id="net.sourceforge.plantuml.lib.jlatexmath" />
-					</excludes>
-				</configuration>
-			</plugin>
-			<plugin>
 				<groupId>org.eclipse.tycho</groupId>
 				<artifactId>tycho-source-plugin</artifactId>
 				<version>${tycho-version}</version>
@@ -148,6 +126,21 @@
 						<goals>
 							<goal>plugin-source</goal>
 						</goals>
+					</execution>
+					<execution>
+						<id>feature-source</id>
+						<phase>package</phase>
+						<goals>
+							<goal>feature-source</goal>
+						</goals>
+						<configuration>
+							<!-- provide plug-ins not containing any source code -->
+							<excludes>
+								<plugin id="net.sourceforge.plantuml.lib" />
+								<plugin id="net.sourceforge.plantuml.lib.elk" />
+								<plugin id="net.sourceforge.plantuml.lib.jlatexmath" />
+							</excludes>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>
